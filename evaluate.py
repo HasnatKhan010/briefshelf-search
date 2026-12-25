@@ -1,4 +1,5 @@
 """Rebuild a private, deterministic benchmark. No access to the app database."""
+import argparse
 import json
 import platform
 import statistics
@@ -10,14 +11,15 @@ import search
 from local import connect
 
 
-def run():
+def run(strict_evidence=True):
     db = connect()
     search.initialize(db, seed=False)
     fixtures.load(db, conflicts=False)
     cases = list(fixtures.labels(db))
     corpus = {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
               for t in ("document", "revision", "passage")}
-    output = {"seed": fixtures.SEED, "corpus": corpus, "machine": platform.machine(),
+    output = {"seed": fixtures.SEED, "strict_evidence": strict_evidence,
+              "corpus": corpus, "machine": platform.machine(),
               "python": platform.python_version(), "cases": cases, "results": {}}
     modes = ("keyword", "semantic", "hybrid")
     for split in ("dev", "test"):
@@ -28,7 +30,7 @@ def run():
             stale = withdrawn = crossing = false_answers = 0
             for c in group:
                 start = perf_counter()
-                rows = search.search(db, c["workspace"], c["query"], mode)
+                rows = search.search(db, c["workspace"], c["query"], mode, strict_evidence=strict_evidence)
                 timings.append((perf_counter() - start) * 1000)
                 for r in rows:
                     stale += r["status"] == "superseded"
@@ -58,4 +60,8 @@ def run():
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    parser = argparse.ArgumentParser(description="Run the reproducible BriefShelf retrieval benchmark.")
+    parser.add_argument("--baseline", action="store_true",
+                        help="Disable strict keyword evidence gating to reproduce the original baseline.")
+    args = parser.parse_args()
+    print(json.dumps(run(strict_evidence=not args.baseline), indent=2))

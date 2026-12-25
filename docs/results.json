@@ -1,12 +1,13 @@
-{
+﻿{
   "seed": 731,
+  "strict_evidence": true,
   "corpus": {
     "document": 22,
     "revision": 42,
     "passage": 46
   },
-  "machine": "x86_64",
-  "python": "3.12.16",
+  "machine": "AMD64",
+  "python": "3.12.10",
   "cases": [
     {
       "workspace": 1,
@@ -284,15 +285,11 @@
       "query": "Speaker biographies",
       "gold": [],
       "keyword": 0,
-      "keyword_retrieved": [
-        9
-      ],
+      "keyword_retrieved": [],
       "semantic": 0,
       "semantic_retrieved": [],
       "hybrid": 0,
-      "hybrid_retrieved": [
-        9
-      ]
+      "hybrid_retrieved": []
     },
     {
       "workspace": 1,
@@ -856,15 +853,11 @@
       "query": "Speaker biographies",
       "gold": [],
       "keyword": 0,
-      "keyword_retrieved": [
-        34
-      ],
+      "keyword_retrieved": [],
       "semantic": 0,
       "semantic_retrieved": [],
       "hybrid": 0,
-      "hybrid_retrieved": [
-        34
-      ]
+      "hybrid_retrieved": []
     },
     {
       "workspace": 2,
@@ -1127,10 +1120,8 @@
       "gold": [
         27
       ],
-      "keyword": 1,
-      "keyword_retrieved": [
-        27
-      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
       "semantic": 1,
       "semantic_retrieved": [
         27
@@ -1166,8 +1157,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.269,
-        "p95_ms": 0.845,
+        "median_ms": 0.629,
+        "p95_ms": 1.011,
         "not_first": [
           "How many guests?",
           "How much can we spend?",
@@ -1184,8 +1175,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.09,
-        "p95_ms": 0.155,
+        "median_ms": 0.297,
+        "p95_ms": 0.557,
         "not_first": []
       },
       "hybrid": {
@@ -1197,8 +1188,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.307,
-        "p95_ms": 0.444,
+        "median_ms": 1.003,
+        "p95_ms": 1.25,
         "not_first": []
       }
     },
@@ -1206,14 +1197,14 @@
       "keyword": {
         "answerable": 24,
         "absent": 12,
-        "hit@5": 0.542,
-        "mrr@10": 0.542,
-        "false_answers": 2,
+        "hit@5": 0.5,
+        "mrr@10": 0.5,
+        "false_answers": 0,
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.258,
-        "p95_ms": 0.56,
+        "median_ms": 0.586,
+        "p95_ms": 0.823,
         "not_first": [
           "Meal menu",
           "Submission deadline",
@@ -1232,8 +1223,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.088,
-        "p95_ms": 0.156,
+        "median_ms": 0.271,
+        "p95_ms": 0.491,
         "not_first": []
       },
       "hybrid": {
@@ -1241,12 +1232,12 @@
         "absent": 12,
         "hit@5": 1,
         "mrr@10": 1.0,
-        "false_answers": 2,
+        "false_answers": 0,
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.325,
-        "p95_ms": 0.481,
+        "median_ms": 0.801,
+        "p95_ms": 1.203,
         "not_first": []
       }
     }
