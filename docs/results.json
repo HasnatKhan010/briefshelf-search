@@ -1,0 +1,1254 @@
+{
+  "seed": 731,
+  "corpus": {
+    "document": 22,
+    "revision": 42,
+    "passage": 46
+  },
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "workspace": 1,
+      "group": "deadline",
+      "split": "test",
+      "kind": "literal",
+      "query": "When is the revised handoff?",
+      "gold": [
+        8
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        8
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        8
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        8
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "deadline",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Submission deadline",
+      "gold": [
+        8
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        8
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        8
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "deadline",
+      "split": "test",
+      "kind": "absent",
+      "query": "Parking permits",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "budget",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Production budget",
+      "gold": [
+        2
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        2
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        2
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        2
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "budget",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "How much can we spend?",
+      "gold": [
+        2
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        2
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        2
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "budget",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Travel reimbursement",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "palette",
+      "split": "test",
+      "kind": "literal",
+      "query": "Brand colours",
+      "gold": [
+        18
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        18
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        18
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        18
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "palette",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which hues?",
+      "gold": [
+        18
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        18
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        18
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "palette",
+      "split": "test",
+      "kind": "absent",
+      "query": "Table dimensions",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Title typography",
+      "gold": [
+        12
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        12
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        12
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        12
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "Which font?",
+      "gold": [
+        12
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        12
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        12
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Invoice number",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "review",
+      "split": "test",
+      "kind": "literal",
+      "query": "Review schedule",
+      "gold": [
+        22
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        22
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        22
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        22
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "review",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "When is feedback due?",
+      "gold": [
+        22
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        22,
+        8
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        22,
+        8
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "review",
+      "split": "test",
+      "kind": "absent",
+      "query": "Speaker biographies",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [
+        9
+      ],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": [
+        9
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "venue",
+      "split": "test",
+      "kind": "literal",
+      "query": "Workshop venue",
+      "gold": [
+        14
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        14
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        14,
+        16
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        14,
+        16
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "venue",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which building?",
+      "gold": [
+        14
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        14,
+        16
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        14,
+        16
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "venue",
+      "split": "test",
+      "kind": "absent",
+      "query": "Wifi password",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Room capacity",
+      "gold": [
+        16
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        16
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        16,
+        14
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        16,
+        14
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "How many guests?",
+      "gold": [
+        16
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        16
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        16
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Refund policy",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "catering",
+      "split": "test",
+      "kind": "literal",
+      "query": "Catering note",
+      "gold": [
+        20
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        20
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        20
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        20
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "catering",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Meal menu",
+      "gold": [
+        20
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        20
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        20
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "catering",
+      "split": "test",
+      "kind": "absent",
+      "query": "Insurance provider",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "recording",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Recording plan",
+      "gold": [
+        4
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        4
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        4
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        4
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "recording",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "What do we film?",
+      "gold": [
+        4
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        4
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        4
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "recording",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Guest badges",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 1,
+      "group": "format",
+      "split": "test",
+      "kind": "literal",
+      "query": "Export format",
+      "gold": [
+        6
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        6
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        6
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        6
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "format",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which file extension?",
+      "gold": [
+        6
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        6
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        6
+      ]
+    },
+    {
+      "workspace": 1,
+      "group": "format",
+      "split": "test",
+      "kind": "absent",
+      "query": "Emergency contacts",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "deadline",
+      "split": "test",
+      "kind": "literal",
+      "query": "When is the revised handoff?",
+      "gold": [
+        33
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        33
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        33
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        33
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "deadline",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Submission deadline",
+      "gold": [
+        33
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        33
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        33
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "deadline",
+      "split": "test",
+      "kind": "absent",
+      "query": "Parking permits",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "budget",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Production budget",
+      "gold": [
+        41
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        41
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        41
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        41
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "budget",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "How much can we spend?",
+      "gold": [
+        41
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        41
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        41
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "budget",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Travel reimbursement",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "palette",
+      "split": "test",
+      "kind": "literal",
+      "query": "Brand colours",
+      "gold": [
+        31
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        31
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        31
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        31
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "palette",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which hues?",
+      "gold": [
+        31
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        31
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        31
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "palette",
+      "split": "test",
+      "kind": "absent",
+      "query": "Table dimensions",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Title typography",
+      "gold": [
+        37
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        37
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        37
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        37
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "Which font?",
+      "gold": [
+        37
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        37
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        37
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "typeface",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Invoice number",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "review",
+      "split": "test",
+      "kind": "literal",
+      "query": "Review schedule",
+      "gold": [
+        29
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        29
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        29
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        29
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "review",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "When is feedback due?",
+      "gold": [
+        29
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        29,
+        33
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        29,
+        33
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "review",
+      "split": "test",
+      "kind": "absent",
+      "query": "Speaker biographies",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [
+        34
+      ],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": [
+        34
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "venue",
+      "split": "test",
+      "kind": "literal",
+      "query": "Workshop venue",
+      "gold": [
+        39
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        39
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        39,
+        45
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        39,
+        45
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "venue",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which building?",
+      "gold": [
+        39
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        39,
+        45
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        39,
+        45
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "venue",
+      "split": "test",
+      "kind": "absent",
+      "query": "Wifi password",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Room capacity",
+      "gold": [
+        45
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        45
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        45,
+        39
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        45,
+        39
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "How many guests?",
+      "gold": [
+        45
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        45
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        45
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "attendance",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Refund policy",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "catering",
+      "split": "test",
+      "kind": "literal",
+      "query": "Catering note",
+      "gold": [
+        43
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        43
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        43
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        43
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "catering",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Meal menu",
+      "gold": [
+        43
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        43
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        43
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "catering",
+      "split": "test",
+      "kind": "absent",
+      "query": "Insurance provider",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "recording",
+      "split": "dev",
+      "kind": "literal",
+      "query": "Recording plan",
+      "gold": [
+        25
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        25
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        25
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        25
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "recording",
+      "split": "dev",
+      "kind": "paraphrase",
+      "query": "What do we film?",
+      "gold": [
+        25
+      ],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 1,
+      "semantic_retrieved": [
+        25
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        25
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "recording",
+      "split": "dev",
+      "kind": "absent",
+      "query": "Guest badges",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    },
+    {
+      "workspace": 2,
+      "group": "format",
+      "split": "test",
+      "kind": "literal",
+      "query": "Export format",
+      "gold": [
+        27
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        27
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        27
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        27
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "format",
+      "split": "test",
+      "kind": "paraphrase",
+      "query": "Which file extension?",
+      "gold": [
+        27
+      ],
+      "keyword": 1,
+      "keyword_retrieved": [
+        27
+      ],
+      "semantic": 1,
+      "semantic_retrieved": [
+        27
+      ],
+      "hybrid": 1,
+      "hybrid_retrieved": [
+        27
+      ]
+    },
+    {
+      "workspace": 2,
+      "group": "format",
+      "split": "test",
+      "kind": "absent",
+      "query": "Emergency contacts",
+      "gold": [],
+      "keyword": 0,
+      "keyword_retrieved": [],
+      "semantic": 0,
+      "semantic_retrieved": [],
+      "hybrid": 0,
+      "hybrid_retrieved": []
+    }
+  ],
+  "results": {
+    "dev": {
+      "keyword": {
+        "answerable": 16,
+        "absent": 8,
+        "hit@5": 0.5,
+        "mrr@10": 0.5,
+        "false_answers": 0,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.269,
+        "p95_ms": 0.845,
+        "not_first": [
+          "How many guests?",
+          "How much can we spend?",
+          "What do we film?",
+          "Which font?"
+        ]
+      },
+      "semantic": {
+        "answerable": 16,
+        "absent": 8,
+        "hit@5": 1,
+        "mrr@10": 1.0,
+        "false_answers": 0,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.09,
+        "p95_ms": 0.155,
+        "not_first": []
+      },
+      "hybrid": {
+        "answerable": 16,
+        "absent": 8,
+        "hit@5": 1,
+        "mrr@10": 1.0,
+        "false_answers": 0,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.307,
+        "p95_ms": 0.444,
+        "not_first": []
+      }
+    },
+    "test": {
+      "keyword": {
+        "answerable": 24,
+        "absent": 12,
+        "hit@5": 0.542,
+        "mrr@10": 0.542,
+        "false_answers": 2,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.258,
+        "p95_ms": 0.56,
+        "not_first": [
+          "Meal menu",
+          "Submission deadline",
+          "When is feedback due?",
+          "Which building?",
+          "Which file extension?",
+          "Which hues?"
+        ]
+      },
+      "semantic": {
+        "answerable": 24,
+        "absent": 12,
+        "hit@5": 1,
+        "mrr@10": 1.0,
+        "false_answers": 0,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.088,
+        "p95_ms": 0.156,
+        "not_first": []
+      },
+      "hybrid": {
+        "answerable": 24,
+        "absent": 12,
+        "hit@5": 1,
+        "mrr@10": 1.0,
+        "false_answers": 2,
+        "stale": 0,
+        "withdrawn": 0,
+        "wrong_workspace": 0,
+        "median_ms": 0.325,
+        "p95_ms": 0.481,
+        "not_first": []
+      }
+    }
+  }
+}
