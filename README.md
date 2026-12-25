@@ -1,5 +1,10 @@
 # BriefShelf
 
+[![CI](https://github.com/HasnatKhan010/briefshelf-search/actions/workflows/checks.yml/badge.svg)](https://github.com/HasnatKhan010/briefshelf-search/actions/workflows/checks.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![SQLite FTS5](https://img.shields.io/badge/search-SQLite%20FTS5%20%2B%20RRF-003B57?logo=sqlite&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
 Find the current client decision and quote the passage that supports it.
 
 **SQLite FTS5 · NumPy · FastAPI** · Local single-user application · Python 3.12
@@ -47,7 +52,12 @@ Run these commands in the activated environment. Tests and evaluation use dispos
 ```sh
 python -m unittest discover -s tests -v
 python evaluate.py
+python evaluate.py --baseline  # reproduce original ungated keyword baseline
 ```
+
+## License
+
+Licensed under the [MIT License](LICENSE).
 
 ## Storage and limits
 

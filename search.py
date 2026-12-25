@@ -1,5 +1,6 @@
 """Retrieve auditable passages. Eligibility is the input to both rankers."""
 import hashlib
+import math
 import re
 from datetime import date
 
@@ -142,7 +143,22 @@ def semantic(query, rows, encoder, threshold=0.32):
     return [i for i in sorted(scores, key=lambda i: (-scores[i], i)) if scores[i] >= threshold]
 
 
-def search(db, workspace, query, mode="hybrid", encoder=None):
+def has_sufficient_evidence(meaningful, content):
+    """Require full overlap for 1-2 term queries and majority overlap for longer ones.
+
+    Prevents single-term keyword accidents (such as "Speaker biographies" matching
+    "speaker notes" or "tablet warranty" matching "tablet delivery") when the
+    semantic encoder does not independently support the passage.
+    """
+    if not meaningful:
+        return False
+    overlap = len(meaningful & content)
+    if len(meaningful) <= 2:
+        return overlap == len(meaningful)
+    return overlap >= max(2, math.ceil(0.6 * len(meaningful)))
+
+
+def search(db, workspace, query, mode="hybrid", encoder=None, strict_evidence=True):
     require(mode in {"keyword", "semantic", "hybrid"}, "Unknown mode.", 422)
     rows = {x["id"]: dict(x) for x in db.execute(
         "SELECT p.*, " + META + JOIN + """ JOIN passage p ON r.id=p.revision
@@ -171,8 +187,10 @@ def search(db, workspace, query, mode="hybrid", encoder=None):
     for i in ordered:
         row = rows[i]
         content = set(tokens(row["text"]))
-        if not meaningful & content and "semantic" not in ranks[i]:
-            continue
+        if "semantic" not in ranks[i]:
+            supported = has_sufficient_evidence(meaningful, content) if strict_evidence else bool(meaningful & content)
+            if not supported:
+                continue
         row.pop("vector")
         row["ranks"] = ranks[i]
         row["conflicts"] = []
