@@ -1,9 +1,13 @@
 import unittest
 
+import numpy as np
 from fastapi import HTTPException
 import fixtures
 from local import connect
-from search import add, deactivate, has_sufficient_evidence, history, initialize, passages, search
+from search import (
+    ConceptEncoder, add, deactivate, has_sufficient_evidence, history,
+    initialize, passages, rebuild_embeddings, search,
+)
 
 
 class ShelfTests(unittest.TestCase):
@@ -117,7 +121,46 @@ class ShelfTests(unittest.TestCase):
         # Keyword evidence gating eliminates all partial-overlap false matches without losing hits.
         self.assertGreater(baseline_kw_false, 0)
         self.assertEqual(gated_kw_false, 0)
-        # Documented ConceptEncoder residual-hash limitation (tracked for encoder upgrade):
-        # "printing schedule" (single residual token match) and "allergen doctor" (bucket 438
-        # collision between "allergen" and "240") both score 0.354 >= 0.32 on the 4-token doc.
-        self.assertEqual(gated_semantic_false, ["printing schedule", "allergen doctor"])
+        # Signed 2048-d ConceptEncoder (studio-concepts-2) eliminates the v1 "allergen" ↔ "240"
+        # hash collision. Only "printing schedule" still clears 0.32 via genuine 1-of-2 lexical
+        # overlap on the 4-token passage "Printing invoice for the workshop handbook is $240."
+        self.assertEqual(gated_semantic_false, ["printing schedule"])
+
+    def test_encoder_v2_dimensions_norm_and_collision_fixes(self):
+        enc = ConceptEncoder()
+        self.assertEqual(enc.version, "studio-concepts-2")
+        vec = enc.encode("Allergen sheet lists gluten-free plates")
+        self.assertEqual(vec.shape, (2048,))
+        self.assertEqual(vec.dtype, np.float32)
+        self.assertAlmostEqual(float(np.linalg.norm(vec)), 1.0, places=5)
+        # v1 (512-d unsigned) had a hidden collision of 0.289 here; v2 drops it to 0.0.
+        speaker_notes = "Include the speaker notes and the editable cover artwork."
+        self.assertEqual(float(enc.encode("Insurance provider") @ enc.encode(speaker_notes)), 0.0)
+
+    def test_encoder_v2_rebuilds_v1_cached_rows_per_workspace(self):
+        legacy_blob = np.zeros(512, dtype=np.float32).tobytes()
+        self.db.execute("UPDATE passage SET version='studio-concepts-1', vector=?", (legacy_blob,))
+        # Searching with v2 must fall back cleanly to live encoding without a shape mismatch.
+        hits = search(self.db, 1, "submission", "semantic")
+        self.assertTrue(hits)
+        self.assertIn("18 June", hits[0]["text"])
+        # Scoped rebuild upgrades workspace 1 only and leaves workspace 2 untouched.
+        rebuilt_ws1 = rebuild_embeddings(self.db, workspace=1)
+        self.assertGreater(rebuilt_ws1, 0)
+        versions_ws1 = {
+            r[0] for r in self.db.execute(
+                "SELECT p.version FROM passage p JOIN revision r ON p.revision=r.id "
+                "JOIN document d ON r.doc=d.id WHERE d.workspace=1"
+            )
+        }
+        versions_ws2 = {
+            r[0] for r in self.db.execute(
+                "SELECT p.version FROM passage p JOIN revision r ON p.revision=r.id "
+                "JOIN document d ON r.doc=d.id WHERE d.workspace=2"
+            )
+        }
+        self.assertEqual(versions_ws1, {"studio-concepts-2"})
+        self.assertEqual(versions_ws2, {"studio-concepts-1"})
+        rebuilt_ws2 = rebuild_embeddings(self.db, workspace=2)
+        self.assertGreater(rebuilt_ws2, 0)
+        self.assertEqual(rebuild_embeddings(self.db), 0)

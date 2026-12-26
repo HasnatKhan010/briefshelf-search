@@ -30,18 +30,25 @@ def tokens(text):
 
 
 class ConceptEncoder:
-    """Frozen domain vocabulary plus hashed residual terms. No downloads."""
-    version = "studio-concepts-1"
+    """Frozen domain vocabulary plus signed 2048-d feature hashing. No downloads."""
+    version = "studio-concepts-2"
+    dim = 2048
+    reserved = 32
     groups = {term: i for i, group in enumerate(SYNONYMS) for term in group.split()}
 
     def encode(self, text):
-        vector = np.zeros(512, dtype=np.float32)
+        vector = np.zeros(self.dim, dtype=np.float32)
+        buckets = self.dim - self.reserved
         for term in set(tokens(text)):
             if term in self.groups:
-                vector[self.groups[term]] = 0.6 if term == "where" else 2
+                vector[self.groups[term]] = 0.6 if term == "where" else 2.0
             else:
-                digest = hashlib.blake2s(term.encode(), digest_size=4).digest()
-                vector[32 + int.from_bytes(digest, "big") % 480] = 0.65
+                # 5-byte blake2s digest: 4 bytes choose bucket, 1 bit chooses sign (±1)
+                # so residual collisions cancel in expectation rather than adding constructively.
+                digest = hashlib.blake2s(term.encode(), digest_size=5).digest()
+                bucket = self.reserved + int.from_bytes(digest[:4], "big") % buckets
+                sign = 1.0 if digest[4] & 1 else -1.0
+                vector[bucket] += sign * 0.65
         return vector / (np.linalg.norm(vector) or 1.0)
 
 
@@ -107,6 +114,34 @@ def deactivate(db, workspace, rev, status):
     update = db.execute("""UPDATE revision SET status=? WHERE id=? AND status='active'
         AND doc IN (SELECT id FROM document WHERE workspace=?)""", (status, rev, workspace))
     require(update.rowcount, "No active revision found here.", 404)
+
+
+def rebuild_embeddings(db, workspace=None, encoder=None):
+    """Re-encode passages whose cached vector version differs from encoder.version.
+
+    When workspace is supplied, updates are strictly scoped to that workspace.
+    """
+    encoder = encoder or ConceptEncoder()
+    if workspace is not None:
+        require(db.execute("SELECT 1 FROM workspace WHERE id=?", (workspace,)).fetchone())
+        rows = db.execute(
+            """SELECT p.id, p.text FROM passage p
+               JOIN revision r ON p.revision=r.id
+               JOIN document d ON r.doc=d.id
+               WHERE d.workspace=? AND (p.version IS NULL OR p.version!=?)""",
+            (workspace, encoder.version),
+        ).fetchall()
+    else:
+        rows = db.execute(
+            "SELECT id, text FROM passage WHERE version IS NULL OR version!=?",
+            (encoder.version,),
+        ).fetchall()
+    if rows:
+        db.executemany(
+            "UPDATE passage SET version=?, vector=? WHERE id=?",
+            ((encoder.version, encoder.encode(r["text"]).tobytes(), r["id"]) for r in rows),
+        )
+    return len(rows)
 
 
 JOIN = """ FROM revision r JOIN document d ON r.doc=d.id """
