@@ -1,6 +1,7 @@
 ﻿{
   "seed": 731,
   "strict_evidence": true,
+  "encoder_version": "studio-concepts-2",
   "corpus": {
     "document": 22,
     "revision": 42,
@@ -1157,8 +1158,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.629,
-        "p95_ms": 1.011,
+        "median_ms": 1.375,
+        "p95_ms": 2.612,
         "not_first": [
           "How many guests?",
           "How much can we spend?",
@@ -1175,8 +1176,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.297,
-        "p95_ms": 0.557,
+        "median_ms": 0.445,
+        "p95_ms": 0.578,
         "not_first": []
       },
       "hybrid": {
@@ -1188,8 +1189,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 1.003,
-        "p95_ms": 1.25,
+        "median_ms": 1.335,
+        "p95_ms": 2.056,
         "not_first": []
       }
     },
@@ -1203,8 +1204,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.586,
-        "p95_ms": 0.823,
+        "median_ms": 1.111,
+        "p95_ms": 1.598,
         "not_first": [
           "Meal menu",
           "Submission deadline",
@@ -1223,8 +1224,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.271,
-        "p95_ms": 0.491,
+        "median_ms": 0.842,
+        "p95_ms": 1.428,
         "not_first": []
       },
       "hybrid": {
@@ -1236,8 +1237,8 @@
         "stale": 0,
         "withdrawn": 0,
         "wrong_workspace": 0,
-        "median_ms": 0.801,
-        "p95_ms": 1.203,
+        "median_ms": 1.51,
+        "p95_ms": 2.763,
         "not_first": []
       }
     }

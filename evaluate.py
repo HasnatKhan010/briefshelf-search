@@ -18,7 +18,9 @@ def run(strict_evidence=True):
     cases = list(fixtures.labels(db))
     corpus = {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
               for t in ("document", "revision", "passage")}
+    encoder = search.ConceptEncoder()
     output = {"seed": fixtures.SEED, "strict_evidence": strict_evidence,
+              "encoder_version": encoder.version,
               "corpus": corpus, "machine": platform.machine(),
               "python": platform.python_version(), "cases": cases, "results": {}}
     modes = ("keyword", "semantic", "hybrid")
