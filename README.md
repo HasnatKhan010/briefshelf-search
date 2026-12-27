@@ -1,6 +1,6 @@
 <div align="center">
 
-# BriefShelf
+# BriefShelf · v1.1.0
 
 **Find the current client decision — and quote the exact passage that proves it.**
 
@@ -26,7 +26,7 @@ Open the [demo](https://hasnatkhan010.github.io/briefshelf-search/) and switch f
 |---|---|---|
 | Storage | Fictional data and in-memory edits. Reload to reset. | SQLite on your machine |
 | Keyword ranking | Inverse document frequency | SQLite FTS5 BM25 |
-| Semantic ranking | Sparse concept vectors | Signed 2,048-dimensional concept vectors |
+| Semantic ranking | Sparse concept vectors | Signed 2,048-dimensional concepts or optional 384-dimensional MiniLM |
 | Best for | Exploring the workflow with sample text | Persistent workspaces and reproducible evaluation |
 
 The demo processes queries and document text in your tab. Use sample data on the public site. For local use, keep the app on loopback and protect the database file.
@@ -131,12 +131,31 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8101
 
 Open **http://127.0.0.1:8101/** (or inspect **http://127.0.0.1:8101/docs**). Press `Ctrl+C` to stop.
 
+### Optional local sentence encoder
+
+The default installation works offline after dependency setup. To try MiniLM, stop the server, activate the same virtual environment and run these commands from the repository root.
+
+```sh
+python -m pip install -r requirements-encoder.txt
+python sentence_encoder.py
+```
+
+The second command downloads and verifies the pinned tokenizer and ONNX model (about 91 MB) into ignored `data/minilm/`. Only setup requires network access. The app refuses missing or modified model files. Rerun setup to repair them.
+
+In PowerShell, set `$env:BRIEFSHELF_ENCODER = "minilm"`. In Bash or Zsh, use `export BRIEFSHELF_ENCODER=minilm`. Start the server with the same uvicorn command above and check [the active encoder](http://127.0.0.1:8101/api/encoder).
+
+Set the variable to `concept` and restart to switch back. Startup rebuilds outdated vectors across all workspaces, including historical revisions. Allow time for larger databases and use one server process per database. Switching models preserves the inbox and saved queries. Only subsequent document changes trigger new events.
+
+MiniLM helped with unfamiliar paraphrases but returned two false matches on the seeded test set. See the [measurements and model license](docs/BENCHMARK.md#optional-sentence-encoder). GitHub Pages runs the lightweight browser demo and never loads the model.
+
 ### Tests & Benchmarks
 
 ```sh
 python -m unittest discover -s tests -v
 python evaluate.py             # default: evidence-gated + studio-concepts-2
 python evaluate.py --baseline  # reproduce original ungated keyword baseline
+python evaluate.py --encoder minilm  # optional model after setup
+python compare_encoders.py           # both models in separate processes
 ```
 
 ---
@@ -190,7 +209,7 @@ briefshelf-search/
   - [x] Keyword evidence gating & unseen-topic confirmation suite (PR #1)
   - [x] Signed 2048-d `ConceptEncoder` v2 & workspace-scoped cache rebuild (PR #2)
   - [x] Decision change log (line-level revision diff, saved queries, withdrawal inbox)
-  - [ ] Optional pinned local sentence encoder adapter behind the same `encode()` interface
+  - [x] Optional pinned local sentence encoder adapter behind the same `encode()` interface
 
 ## License
 

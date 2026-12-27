@@ -44,18 +44,18 @@ def update(db, ws, action, key):
     require(db.execute(sql + " WHERE workspace=? AND id=?", (ws, key)).rowcount)
 
 
-def snapshot(db, ws, watch):
-    hits = search.search(db, ws, watch["query"], watch["mode"])
+def snapshot(db, ws, watch, encoder):
+    hits = search.search(db, ws, watch["query"], watch["mode"], encoder)
     if hits:
         return {k: hits[0][k] for k in ("doc", "revision", "title", "number", "text", "conflicts")}
 
 
 @contextmanager
-def track(db, ws, removed=None):
-    before = [(w, snapshot(db, ws, w)) for w in watches(db, ws)]
+def track(db, ws, encoder, removed=None):
+    before = [(w, snapshot(db, ws, w, encoder)) for w in watches(db, ws)]
     yield
     for watch, old in before:
-        new = snapshot(db, ws, watch)
+        new = snapshot(db, ws, watch, encoder)
         if new == old:
             continue
         kind = "Source changed"

@@ -1,3 +1,5 @@
+import os
+from functools import lru_cache
 from datetime import date
 from typing import Literal
 
@@ -8,7 +10,35 @@ from local import application, database, require
 
 import decisions
 
-app = application("BriefShelf", search.initialize, decisions.migrate)
+@lru_cache(maxsize=1)
+def encoder():
+    name = os.getenv("BRIEFSHELF_ENCODER", "concept")
+    if name == "minilm":
+        from sentence_encoder import SentenceEncoder
+        return SentenceEncoder()
+    if name != "concept":
+        raise ValueError("BRIEFSHELF_ENCODER must be concept or minilm")
+    return search.ConceptEncoder()
+
+
+def upgrade(db):
+    decisions.migrate(db)
+    search.rebuild_embeddings(db, encoder=encoder())
+
+
+def initialize(db):
+    # Validate optional model files before creating tables in a fresh database.
+    encoder()
+    search.initialize(db)
+
+
+app = application("BriefShelf", initialize, upgrade)
+app.version = "1.1.0"
+
+
+@app.get("/api/encoder")
+def encoder_info():
+    return {"version": encoder().version, "dimensions": encoder().dim}
 
 
 class Watch(BaseModel):
@@ -74,14 +104,14 @@ def import_file(ws: int, title: str = Form(max_length=120), topic: str = Form(""
         except UnicodeDecodeError:
             require(False, "Use UTF-8 text.", 422)
     require(len(body.encode()) <= 250000 and "\x00" not in body, "Use text up to 250 KB.", 422)
-    with decisions.track(db, ws):
-        rev = search.add(db, ws, title, topic, effective.isoformat(), body, replace)
+    with decisions.track(db, ws, encoder()):
+        rev = search.add(db, ws, title, topic, effective.isoformat(), body, replace, encoder())
     return {"revision": rev}
 
 
 @app.post("/api/{ws}/revisions/{rev}/{status}")
 def retire(ws: int, rev: int, status: Literal["withdrawn", "superseded"], db=Depends(database)):
-    with decisions.track(db, ws, rev):
+    with decisions.track(db, ws, encoder(), rev):
         search.deactivate(db, ws, rev, status)
     return {"status": status}
 
@@ -89,4 +119,4 @@ def retire(ws: int, rev: int, status: Literal["withdrawn", "superseded"], db=Dep
 @app.get("/api/{ws}/search")
 def find(ws: int, q: str, mode: str = "hybrid", db=Depends(database)):
     require(len(q) <= 500, "Use a shorter query.", 422)
-    return search.search(db, ws, q, mode)
+    return search.search(db, ws, q, mode, encoder())
