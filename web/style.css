@@ -1,3 +1,11 @@
+.quotes p{margin:8px 0;white-space:pre-wrap}
+.diff{white-space:pre-wrap;overflow:auto;max-height:45vh;font:14px/1.6 monospace;overflow-wrap:anywhere}
+.diff pre{white-space:pre-wrap}
+.diff-add{background:#dcf5e8;color:#12583c}
+.diff-del{background:#ffebe7;color:#852c20}
+dialog form,dialog form>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:920px){header .wrap{gap:15px}.status{display:none}#action{margin-left:auto}}
+@media(max-width:480px){.modes .segmented button{padding:6px}.modes{gap:4px}nav{gap:16px}}
 .demo{background:var(--pale);color:var(--deep);font-size:13px;padding:8px 0}
 .demo a{color:inherit;font-weight:600}
 .picker,.split>*{min-width:0;max-width:100%}

@@ -31,6 +31,15 @@ Open the [demo](https://hasnatkhan010.github.io/briefshelf-search/) and switch f
 
 The demo processes queries and document text in your tab. Use sample data on the public site. For local use, keep the app on loopback and protect the database file.
 
+## Track a decision
+
+1. Search for **handoff** and choose **Save query**. BriefShelf remembers the workspace, question and search mode.
+2. Open **Compare** in revision history. Pick any two versions to see removed and added lines. For comparisons above one million line pairs, the viewer shows both full texts to bound memory use.
+3. Create a new revision with a different handoff date. Open **Changes** to read the previous and current quotes. Select either source to inspect its exact revision.
+4. Retire the top source. A **Source removed** event stays pending until you acknowledge it. Older drafts stay inactive. Removing a saved query stops future checks and keeps its history.
+
+Imports and retirements rerun saved queries in that workspace. The inbox tracks the top passage, its revision and linked conflicts. It also records new matches for previously unanswered questions. Changes farther down the ranking do not trigger notifications. SQLite stores queries and snapshots alongside documents. In the demo, reloading clears them.
+
 ## How local search works
 
 **BriefShelf treats scope, revision time, and withdrawal as first-class retrieval constraints:**
@@ -180,7 +189,7 @@ briefshelf-search/
 - **Roadmap (from [docs/BLUEPRINT.md](docs/BLUEPRINT.md)):**
   - [x] Keyword evidence gating & unseen-topic confirmation suite (PR #1)
   - [x] Signed 2048-d `ConceptEncoder` v2 & workspace-scoped cache rebuild (PR #2)
-  - [ ] Decision change log (line-level revision diff, saved queries, withdrawal inbox)
+  - [x] Decision change log (line-level revision diff, saved queries, withdrawal inbox)
   - [ ] Optional pinned local sentence encoder adapter behind the same `encode()` interface
 
 ## License

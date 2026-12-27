@@ -32,7 +32,7 @@ def require(condition, message="Record not found", status=404):
         raise HTTPException(status, message)
 
 
-def application(title, initialize):
+def application(title, initialize, upgrade):
     @asynccontextmanager
     async def lifespan(app):
         DB.parent.mkdir(parents=True, exist_ok=True)
@@ -40,6 +40,7 @@ def application(title, initialize):
             if db.execute("PRAGMA user_version").fetchone()[0] == 0:
                 initialize(db)
                 db.execute("PRAGMA user_version=1")
+            upgrade(db)
         yield
 
     app = FastAPI(title=title, lifespan=lifespan)

@@ -35,6 +35,42 @@ class WebTests(unittest.TestCase):
                                     files={"file":("large.md", raw)})
         self.assertEqual(response.status_code, 422)
 
+    def test_change_inbox_is_scoped_and_preserves_withdrawals(self):
+        c = self.client
+        url = "/api/1/changes"
+        for _ in range(2):
+            watches = c.post(url, json={"query":"handoff", "mode":"hybrid"}).json()["queries"]
+            self.assertEqual(len(watches), 1)
+        data = dict(title="Workshop handoff", replace=True, effective="2026-05-22",
+                    body="The revised handoff is 29 June.")
+        rev = c.post("/api/1/documents", data=data).json()["revision"]
+        c.post(f"/api/1/revisions/{rev}/withdrawn").raise_for_status()
+        removed, changed = c.get(url).json()["events"]
+        self.assertIn("18 June", changed["previous"]["text"])
+        self.assertEqual(changed["latest"], removed["previous"])
+        self.assertEqual(removed["kind"], "Source removed")
+        self.assertIsNone(removed["latest"])
+        self.assertFalse(removed["acknowledged"])
+        self.assertEqual(c.get("/api/2/changes").json(), {"queries":[], "events":[]})
+        for action, key in [("ack", removed["id"]), ("remove", watches[0]["id"])]:
+            self.assertEqual(c.post(f"/api/2/changes/{action}/{key}").status_code, 404)
+            c.post(f"{url}/{action}/{key}").raise_for_status()
+        state = c.get(url).json()
+        self.assertEqual(state["queries"], [])
+        self.assertTrue(state["events"][0]["acknowledged"])
+        self.assertFalse(state["events"][1]["acknowledged"])
+
+    def test_saved_query_without_match_and_failed_replacement(self):
+        c = self.client
+        url = "/api/1/changes"
+        c.post(url, json={"query":"zircon", "mode":"keyword"}).raise_for_status()
+        data = dict(title="Metals", effective="2025-01-01", body="Zircon")
+        c.post("/api/1/documents", data=data).raise_for_status()
+        self.assertEqual(c.post("/api/1/documents", data=data).status_code, 409)
+        event, = c.get(url).json()["events"]
+        self.assertEqual(event["kind"], "New match")
+        self.assertIsNone(event["previous"])
+
     def test_invalid_upload(self):
         res = self.client.post("/api/1/documents", data={"title":"Plan","effective":"2025-01-01"},
                                files={"file":("bad.txt", b"\xff")})

@@ -9,7 +9,7 @@ from local import connect
 
 out = Path("_site")
 out.mkdir(exist_ok=True)
-for asset in ("app.js", "base.css", "common.js", "style.css", "logo.svg"):
+for asset in ("app.js", "changes.js", "base.css", "common.js", "style.css", "logo.svg"):
     shutil.copy(Path("web") / asset, out / asset)
 shutil.copy("demo.js", out)
 with closing(connect()) as db:

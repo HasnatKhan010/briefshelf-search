@@ -6,7 +6,31 @@ from pydantic import BaseModel, Field
 import search
 from local import application, database, require
 
-app = application("BriefShelf", search.initialize)
+import decisions
+
+app = application("BriefShelf", search.initialize, decisions.migrate)
+
+
+class Watch(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    mode: Literal["keyword", "semantic", "hybrid"]
+
+
+@app.get("/api/{ws}/changes")
+def changes(ws: int, db=Depends(database)):
+    return decisions.inbox(db, ws)
+
+
+@app.post("/api/{ws}/changes")
+def save_query(ws: int, data: Watch, db=Depends(database)):
+    decisions.save(db, ws, data.query, data.mode)
+    return decisions.inbox(db, ws)
+
+
+@app.post("/api/{ws}/changes/{action}/{key}")
+def update_change(ws: int, action: Literal["ack", "remove"], key: int, db=Depends(database)):
+    decisions.update(db, ws, action, key)
+    return decisions.inbox(db, ws)
 
 
 class Workspace(BaseModel):
@@ -50,13 +74,15 @@ def import_file(ws: int, title: str = Form(max_length=120), topic: str = Form(""
         except UnicodeDecodeError:
             require(False, "Use UTF-8 text.", 422)
     require(len(body.encode()) <= 250000 and "\x00" not in body, "Use text up to 250 KB.", 422)
-    rev = search.add(db, ws, title, topic, effective.isoformat(), body, replace)
+    with decisions.track(db, ws):
+        rev = search.add(db, ws, title, topic, effective.isoformat(), body, replace)
     return {"revision": rev}
 
 
 @app.post("/api/{ws}/revisions/{rev}/{status}")
 def retire(ws: int, rev: int, status: Literal["withdrawn", "superseded"], db=Depends(database)):
-    search.deactivate(db, ws, rev, status)
+    with decisions.track(db, ws, rev):
+        search.deactivate(db, ws, rev, status)
     return {"status": status}
 
 
