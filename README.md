@@ -20,6 +20,8 @@
 
 ## Try the handoff search
 
+Press **/** from any tab to select the search field. Use the copy icon to copy the exact highlighted passage, or open **Reading view** to inspect the full source. Press **Esc** to return. The library, saved queries and revision history follow the selected workspace.
+
 Open the [demo](https://hasnatkhan010.github.io/briefshelf-search/) and switch from **Northline Studio** to **Juniper Works**. The same question returns **18 June** and **24 June**. Search for **Review schedule** in Northline to compare conflicting sources.
 
 | | Browser demo | Local app |
@@ -212,5 +214,7 @@ briefshelf-search/
   - [x] Optional pinned local sentence encoder adapter behind the same `encode()` interface
 
 ## License
+
+The interface bundles [Public Sans](web/OFL.txt) and [Newsreader](web/Newsreader-OFL.txt) under the SIL Open Font License. The book illustration was generated for BriefShelf.
 
 Licensed under the [MIT License](LICENSE).
