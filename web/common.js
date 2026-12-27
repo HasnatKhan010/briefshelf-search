@@ -2,6 +2,13 @@ const $ = selector => document.querySelector(selector)
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c])
 const icons = {
+  library:'M3 4h4v16H3z M10 4h3v16h-3z M16 5l3-1 3 15-3 1z',
+  bookmark:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z',
+  expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  copy:'M9 9h11v12H9z M5 15H3V3h11v2',
+  hybrid:'M2 8l10-5 10 5-10 5z M2 12l10 5 10-5M2 16l10 5 10-5',
+  keyword:'M4 8V5h16v3M12 5v14m-4 0h8',
+  semantic:'M7 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M16 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M6 9l5 7m3-1 5-8M7 7l10-2',
   plus:'M12 5v14M5 12h14',
   search:'M17 17l4 4 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
   book:'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15',
@@ -29,7 +36,9 @@ function btn(label, action, style='', glyph='') {
   return `<button type="button" class="${style}" onclick="${action}">${glyph ? icon(glyph) : ''}${label}</button>`
 }
 function header(tabs, current, action) {
-  $('nav').innerHTML = tabs.map(([id, name]) => btn(name, `navigate('${id}')`, id === current ? 'active' : '')).join('')
+  $('nav').innerHTML = tabs.map(([id, name]) => btn(name, `navigate('${id}')`, id === current ? 'active' : '', {search:'search',library:'library',changes:'clock'}[id])).join('')
+  $('nav .active').setAttribute('aria-current','page')
+  $('#client').innerHTML = picker()
   $('#action').innerHTML = action
 }
 function options(rows, selected) {
@@ -66,7 +75,15 @@ async function api(url, data, method) {
 }
 function modal(title, content, submit, run) {
   const d = $('dialog')
-  d.innerHTML = `<form id="dialogForm"><div class="row spread"><h2>${title}</h2>${btn('',"this.closest('dialog').close()", 'square ghost','x').replace('<button ', '<button aria-label="Close" ')}</div>
+  d.onclose = () => {
+    if (!d.open) {
+      d.replaceChildren()
+      d.className = ''
+    }
+  }
+  d.className = ''
+  d.setAttribute('aria-labelledby','dialogTitle')
+  d.innerHTML = `<form id="dialogForm"><div class="row spread"><h2 id="dialogTitle">${title}</h2>${btn('',"this.closest('dialog').close()", 'square ghost','x').replace('<button ', '<button aria-label="Close" ')}</div>
     ${content}<p role="alert" id="issue"></p><button class="primary wide">${submit}</button></form>`
   $('#dialogForm').onsubmit = async e => {
     e.preventDefault()

@@ -30,16 +30,19 @@ async function navigate(page) {
   header(tabs,view,btn('Add source','addSource()','dark','plus'))
   const searching = page==='search'
   const changes = page==='changes'
-  $('#main').innerHTML = `<div class="intro"><div><h1>${changes?'Decision changes':searching?'Search the brief':'Documents'}</h1>
-      <p class="sub">${changes?'Review changes to the top passage for each saved query.':searching?'Find the current answer in your client’s notes and revisions.':'Inspect revisions and manage the sources available to search.'}</p></div>${picker()}</div>
+  $('#main').innerHTML = `<div class="intro"><div><h1>${changes?'Decision <em>changes</em>':searching?'Search your <em>briefs</em>':'Document <em>library</em>'}</h1>
+      <p class="sub">${changes?'Review updates to your saved queries.':searching?'Find the latest decisions across your client’s notes and revisions.':'Browse sources and inspect their revision history.'}</p></div><div class="engraving" aria-hidden="true"></div></div>
     ${searching ? `<form class="line box query" id="query">${icon('search',23)}
         <input aria-label="Search terms" required maxlength="500" value="${esc(query)}" placeholder="Search project notes…">
-        <button class="primary">Search</button></form>
-      <div class="row spread modes"><div class="row segmented">${['hybrid','keyword','semantic'].map(m=>btn(m,`setMode('${m}')`,mode===m?'chosen':'')).join('')}</div>
-        ${btn('Save query','saveQuery()','small','plus')}</div>` : ''}
+        <kbd>/</kbd><button class="primary">Search ${icon('next',18)}</button></form>
+      <div class="row spread modes"><div class="row segmented">${['hybrid','keyword','semantic'].map(m=>btn(m,`setMode('${m}')`,mode===m?'chosen':'',m)).join('')}</div>
+        ${btn('Save query','saveQuery()','small ghost save','bookmark')}</div>` : ''}
     <div id="body">Loading…</div>`
   if (changes) return renderChanges()
   if (searching) {
+    for(const button of document.querySelectorAll('.segmented button'))
+      button.setAttribute('aria-pressed',button.classList.contains('chosen'))
+    $('#query input').setAttribute('aria-keyshortcuts','/')
     $('#query').onsubmit = e=>{e.preventDefault(); setMode(mode)}
     const data=await api(`${ws}/search?mode=${mode}&q=${encodeURIComponent(query)}`)
     if (id!==renderId) return
@@ -53,7 +56,11 @@ async function navigate(page) {
     $('#body').innerHTML=`<div class="box empty"><h2>${searching?'No reliable match':'No documents yet'}</h2><p>${searching?'Try another phrase or check the active documents in this workspace.':'Add your first plain text or Markdown source.'}</p><div class="row center">${searching?btn('View documents',"navigate('library')",'','folder'):btn('Add source','addSource()','primary','plus')}</div></div>`
     return
   }
-  $('#body').innerHTML=`<div class="split"><div><div class="row spread count"><h2>${results.length} ${searching ? (results.length===1?'passage':'passages'):(results.length===1?'document':'documents')}</h2><small>${searching?'Ranked by relevance':'Latest revision'}</small></div><div id="hits"></div></div><aside class="box" id="source"></aside></div>`
+  $('#body').innerHTML=`<div class="split results ${searching?'':'library'}"><div class="index">
+    <div class="row spread count"><h2>${searching?'Results':'Documents'} <span>${results.length}</span></h2>
+    <small>${searching?'By relevance':'Latest revision'}</small></div>
+    <div id="hits"></div></div><aside class="box" id="source"></aside>
+    <section class="versions"></section></div>`
   await selectHit(0, results[0].doc, false)
 }
 function setMode(value) {
@@ -62,39 +69,51 @@ function setMode(value) {
   navigate('search')
 }
 function listHits(){
-  $('#hits').innerHTML=results.map((r,i)=>`<button class="hit box ${i===selected?'selected':''}" onclick="selectHit(${i})">
-    <div class="row spread"><h3 class="line">${icon('file',18)} ${esc(r.title)}</h3><span class="tag ${r.status==='active'?'':'gray'}">v${r.number} · ${r.status}</span></div>
+  $('#hits').innerHTML=results.map((r,i)=>`<button class="hit box ${i===selected?'selected':''}" aria-pressed="${i===selected}" onclick="selectHit(${i})">
+    <div class="row spread"><h3 class="line">${icon('file',18)} ${esc(r.title)}</h3><span class="tag ${r.status==='active'?'':'gray'}"><i></i>${r.status}</span></div>
     ${r.text?`<p>${esc(r.text)}</p>`:''}
-    <div class="row spread"><small>${date(r.effective)}</small>${r.conflicts?.length?'<span class="tag warn">Review conflict</span>':`<small>${Object.entries(r.ranks||{}).map(([k,v])=>k+' #'+v).join(' · ')}</small>`}</div></button>`).join('')
+    <div class="row spread"><small>v${r.number} &nbsp;·&nbsp; ${date(r.effective)}</small>${r.conflicts?.length?'<span class="tag warn">Review conflict</span>':`<small>${Object.entries(r.ranks||{}).map(([k,v])=>k+' #'+v).join(' · ')}</small>`}</div></button>`).join('')
 }
 async function selectHit(i,doc=results[i].doc,scroll=true) {
   const id=renderId
   const request=++previewId
   selected=i
-  listHits()
+  if (!$('#hits').children.length) listHits()
+  else document.querySelectorAll('.hit').forEach((button,index)=>{
+    button.classList.toggle('selected',index===selected)
+    button.setAttribute('aria-pressed',index===selected)
+  })
+  $('.versions').innerHTML=''
   $('#source').textContent='Opening source…'
   const data=await api(`${ws}/documents/${doc}`)
   if (id!==renderId || request!==previewId) return
   versions=data
-  showRevision(0)
-  if (scroll && window.innerWidth<=760) $('#source').scrollIntoView()
+  showRevision(0,scroll)
 }
-function showRevision(index) {
+function showRevision(index,scroll=true) {
   const r=current=versions[index], hit=results[selected]
   const exact=r.revision===hit.revision && r.status==='active' && !!hit.text
   // Python offsets count Unicode code points, JS string slices count UTF-16 units.
   const chars=exact ? Array.from(r.body) : []
   const text=exact?esc(chars.slice(0,hit.start).join(''))+'<mark>'+esc(hit.text)+'</mark>'+esc(chars.slice(hit.end).join('')):esc(r.body)
   const conflict=exact && hit.conflicts.length
-  $('#source').innerHTML=`<div class="row spread eyebrow"><span class="kicker row">${icon('book',16)} Source preview</span><span class="tag ${r.status==='active'?'':'gray'}">${r.status}</span></div>
-    <article><h2>${esc(r.title)}</h2><p class="meta">Revision ${r.number} &nbsp;·&nbsp; Effective ${date(r.effective)}</p>
+  $('#source').innerHTML=`<div class="row spread eyebrow"><span class="kicker row">${icon('book',18)} Source preview</span>
+    <div class="row tools">
+      ${conflict?'':`<button aria-label="Copy ${exact?'passage':'source'}" title="Copy ${exact?'passage':'source'}" class="square ghost" onclick="copySource()">${icon('copy',18)}</button>`}
+      <button aria-label="Reading view" title="Reading view" class="square ghost" onclick="readSource()">${icon('expand',18)}</button>
+    </div></div>
+    <article><h2>${esc(r.title)}</h2><p class="meta">Revision ${r.number} &nbsp;·&nbsp; Effective ${date(r.effective)}${r.status!=='active'?' · '+r.status:''}</p>
     <div class="prose">${text}</div>
     ${conflict?`<div class="notice warn"><b>Conflicting records</b><p>Check both sources and retire the outdated revision before exporting.</p>${hit.conflicts.map(x=>`<p class="top">${esc(x.text)}</p>${btn(esc(x.title),`selectHit(${selected},${x.doc})`,'small top','file')}`).join('')}</div>`:''}
-    <div class="row top">${exact&&!conflict?btn('Export passage','exportHit()','small','download'):''}
-    ${r.status==='active'?btn('New revision','addSource(true)','small','plus')+btn('Retire','retire()','small ghost','minus'):''}</div></article>
-    <section class="versions"><div class="row spread"><div class="kicker row">${icon('clock',15)} Revision history</div>
+    <div class="row top actions">${exact&&!conflict?btn('Export passage','exportHit()','small primary','download'):''}
+    ${r.status==='active'?btn('New revision','addSource(true)','small','plus')+btn('Retire','retire()','small ghost','minus'):''}</div></article>`
+  $('.versions').innerHTML=`<div class="row spread"><div class="kicker row">${icon('clock',15)} Revision history</div>
     ${versions.length>1?btn('Compare','compareVersions()','small','swap'):''}</div>
-    ${versions.map((v,i)=>btn(`<b>v${v.number}</b> ${date(v.effective)}<span>${v.status}</span>`,`showRevision(${i})`,'wide ghost rev '+(i===index?'active':''))).join('')}</section>`
+    ${versions.map((v,i)=>btn(`<b>v${v.number}</b> ${date(v.effective)}<span>${v.status}</span>`,`showRevision(${i})`,'wide ghost rev '+(i===index?'active':''))).join('')}`
+  const prose=$('#source .prose'), highlight=prose.querySelector('mark')
+  if (highlight) prose.scrollTop=Math.max(0,highlight.offsetTop-36)
+  $('.rev.active').setAttribute('aria-current','true')
+  if (scroll && window.innerWidth<=760) $('#source').scrollIntoView()
 }
 function exportHit(){
   const row=results[selected]
@@ -122,4 +141,36 @@ function addSource(revise=false){
     await navigate('library')
   })
 }
+async function copySource(){
+  const excerpt=$('#source mark') || $('#source .prose')
+  try {
+    await navigator.clipboard.writeText(excerpt.textContent)
+    notify(excerpt.tagName==='MARK'?'Passage copied':'Source copied')
+  } catch {
+    const range=document.createRange()
+    range.selectNodeContents(excerpt)
+    const selection=window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    notify('Text selected. Use your device’s copy command.')
+  }
+}
+function readSource(){
+  const content=$('#source .prose').innerHTML
+  modal(esc(current.title),`<p class="meta">Revision ${current.number} · ${current.status} · ${date(current.effective)}</p>
+    <div class="prose">${content}</div>`,'Done',async()=>{})
+  $('dialog').className='reader'
+  $('dialog mark')?.scrollIntoView({block:'center'})
+}
+function aboutDemo(){
+  modal('Browser demo',`<p>Explore fictional client records. Your edits stay in this tab and reset on reload.</p>
+    <p>For persistent storage and optional MiniLM search, <a href="https://github.com/HasnatKhan010/briefshelf-search#run-locally">run BriefShelf locally</a>.</p>`,'Got it',async()=>{})
+}
+document.addEventListener('keydown',async e=>{
+  if (e.key!=='/' || e.ctrlKey || e.altKey || e.metaKey || $('dialog').open ||
+      e.target.matches('input,select,textarea,[contenteditable]')) return
+  e.preventDefault()
+  if (view!=='search') await navigate('search')
+  $('#query input')?.select()
+})
 start()

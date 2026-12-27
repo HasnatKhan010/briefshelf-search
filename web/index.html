@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BriefShelf</title>
+  <title>BriefShelf · Client archive</title>
+  <link rel="stylesheet" href="/web/font.css">
   <link rel="icon" href="/web/logo.svg">
   <link rel="stylesheet" href="/web/base.css">
   <link rel="stylesheet" href="/web/style.css">
@@ -14,11 +15,13 @@
 <body>
   <header><div class="wrap">
     <div class="brand"><img class="logo" src="/web/logo.svg" alt="">BriefShelf</div>
+    <div id="client"></div>
     <nav aria-label="Main"></nav>
-    <div class="status"><i></i>Local only</div>
+
     <div id="action"></div>
   </div></header>
   <main class="wrap" id="main"><p>Opening BriefShelf…</p></main>
+  <footer class="wrap row spread"><span>Local only</span><a href="https://github.com/HasnatKhan010/briefshelf-search">BriefShelf on GitHub ↗</a></footer>
   <dialog></dialog>
   <div role="status" id="toast" hidden></div>
 </body>

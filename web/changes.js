@@ -55,7 +55,8 @@ function renderChanges() {
     ${inbox.queries.map((q,i)=>`<div class="box pad"><h3>${esc(q.query)}</h3>
       <div class="row top"><small>${q.mode}</small>${btn('Run','rerun('+i+')','small')}
       ${btn('Remove',`updateInbox('remove',${q.id})`,'small ghost')}</div></div>`).join('') ||
-      '<p>Choose Save query on the Search tab to track the top passage.</p>'}</section>
+      `<div class="welcome">${icon('bookmark',24)}<p>Choose <b>Save query</b> after a search to track changes to the top passage.</p>
+        ${btn('Search briefs',"navigate('search')",'small','search')}</div>`}</section>
     <section class="stack"><h2>Needs review · ${pending.length}</h2>
     ${pending.map(card).join('') || '<p>No pending changes.</p>'}
     ${seen.length?'<h2>Acknowledged</h2>'+seen.map(card).join(''):''}</section></div>`

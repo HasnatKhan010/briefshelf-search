@@ -9,7 +9,9 @@ from local import connect
 
 out = Path("_site")
 out.mkdir(exist_ok=True)
-for asset in ("app.js", "changes.js", "base.css", "common.js", "style.css", "logo.svg"):
+for asset in ("app.js", "changes.js", "base.css", "common.js", "style.css", "logo.svg",
+              "font.css", "OFL.txt", "news-normal.woff2", "news-italic.woff2",
+              "Newsreader-OFL.txt", "books.webp"):
     shutil.copy(Path("web") / asset, out / asset)
 shutil.copy("demo.js", out)
 with closing(connect()) as db:
@@ -22,10 +24,6 @@ with closing(connect()) as db:
 (out / "seed.json").write_text(json.dumps(seed), encoding="utf8")
 html = Path("web/index.html").read_text(encoding="utf8").replace("/web/", "./")
 html = html.replace('<script defer src="./app.js">', '<script defer src="./demo.js"></script>\n  <script defer src="./app.js">')
-html = html.replace("Local only", "Browser demo").replace("<main ", """
-  <div class="demo"><div class="wrap row spread">
-    <span>Fictional clients · Changes reset on reload</span>
-    <a href="https://github.com/HasnatKhan010/briefshelf-search#run-locally">Run locally</a>
-  </div></div>
-  <main """)
+html = html.replace("Local only", "Browser demo · Changes reset on reload").replace(
+    '<div id="action">', '<button class="demo ghost small" onclick="aboutDemo()">Demo info</button><div id="action">')
 (out / "index.html").write_text(html, encoding="utf8")
