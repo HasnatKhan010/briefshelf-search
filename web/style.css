@@ -1,3 +1,9 @@
+.demo{background:var(--pale);color:var(--deep);font-size:13px;padding:8px 0}
+.demo a{color:inherit;font-weight:600}
+.picker,.split>*{min-width:0;max-width:100%}
+.picker select{min-width:0}
+.hit{grid-template-columns:minmax(0,1fr)}
+.hit h3{overflow-wrap:anywhere;min-width:0}
 :root{--accent:#126850;--deep:#114e3d;--pale:#e2f2ea;--paper:#f6f8f6;--ink:#192622}
 .picker{background:white;border-radius:10px;padding:0 12px;color:var(--deep);border:1px solid var(--line);flex-wrap:nowrap}
 .picker select{border:none;color:var(--ink);padding-left:0}

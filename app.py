@@ -44,7 +44,9 @@ def import_file(ws: int, title: str = Form(max_length=120), topic: str = Form(""
     if file and file.filename:
         require(file.filename.lower().endswith((".txt", ".md")), "Use a .txt or .md file.", 422)
         try:
-            body = file.file.read(250001).decode("utf-8-sig")
+            raw = file.file.read(250001)
+            require(len(raw) <= 250000, "Use text up to 250 KB.", 422)
+            body = raw.decode("utf-8-sig")
         except UnicodeDecodeError:
             require(False, "Use UTF-8 text.", 422)
     require(len(body.encode()) <= 250000 and "\x00" not in body, "Use text up to 250 KB.", 422)
