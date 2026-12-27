@@ -18,6 +18,19 @@ Both ranking metrics use the 24 answerable questions. Hit@5 counts a relevant pa
 
 Timing covers one in-process query per case on AMD64 Windows with Python 3.12.10 (the gated `studio-concepts-2` run matches [results.json](results.json)). It includes building the temporary keyword index. Network, UI and ingestion time are excluded. At this size, interpreter overhead and host load dominate the measurement.
 
+## Optional sentence encoder
+
+The v1.1.0 comparison uses semantic mode at the same 0.32 threshold for each model. Both ranked the labelled passage first for all 12 literal and 12 paraphrased test queries. Neither returned a wrong-workspace, superseded or withdrawn result. MiniLM matched speaker notes for “Speaker biographies” in both workspaces.
+
+| Model | New paraphrases at rank 1 | False matches / 12 absent | Median / p95 ms | Process RSS | Bytes per cached vector |
+|---|---:|---:|---:|---:|---:|
+| Concept v2 | 0/6 | 0 | 0.229 / 0.356 | 59.8 MiB | 8,192 |
+| MiniLM | 6/6 | 2 | 4.113 / 5.386 | 179.8 MiB | 1,536 |
+
+Run `python compare_encoders.py` after [model setup](../README.md#optional-local-sentence-encoder). Each model runs in a separate process. Timings cover the 36 test queries after cache rebuild. RSS is a single post-run sample including Python, dependencies and the model. The six additional probes use a separate six-document corpus covering topics such as visitor ID and bicycle parking. These small synthetic samples cannot predict general accuracy. [Raw measurements and CPU](encoders.json) · [Probe text and scoring](../compare_encoders.py)
+
+The [pinned all-MiniLM-L6-v2 model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41) runs with ONNX Runtime on CPU, two intra-op threads, 256-token truncation, attention-mask mean pooling and float32 L2 normalization. Text beyond the limit does not contribute to the embedding. The [model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) identifies Apache-2.0. Model files are downloaded separately and excluded from this MIT repository. If redistributing them, follow [Apache 2.0 section 4](https://www.apache.org/licenses/LICENSE-2.0#redistribution), including the license, applicable notices and change disclosures.
+
 ## What changed across PRs
 
 ### PR #1 · Keyword evidence gating

@@ -11,14 +11,15 @@ import search
 from local import connect
 
 
-def run(strict_evidence=True):
+def run(strict_evidence=True, encoder=None):
     db = connect()
     search.initialize(db, seed=False)
     fixtures.load(db, conflicts=False)
     cases = list(fixtures.labels(db))
     corpus = {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
               for t in ("document", "revision", "passage")}
-    encoder = search.ConceptEncoder()
+    encoder = encoder or search.ConceptEncoder()
+    search.rebuild_embeddings(db, encoder=encoder)
     output = {"seed": fixtures.SEED, "strict_evidence": strict_evidence,
               "encoder_version": encoder.version,
               "corpus": corpus, "machine": platform.machine(),
@@ -32,7 +33,8 @@ def run(strict_evidence=True):
             stale = withdrawn = crossing = false_answers = 0
             for c in group:
                 start = perf_counter()
-                rows = search.search(db, c["workspace"], c["query"], mode, strict_evidence=strict_evidence)
+                rows = search.search(db, c["workspace"], c["query"], mode, encoder,
+                                     strict_evidence=strict_evidence)
                 timings.append((perf_counter() - start) * 1000)
                 for r in rows:
                     stale += r["status"] == "superseded"
@@ -65,5 +67,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the reproducible BriefShelf retrieval benchmark.")
     parser.add_argument("--baseline", action="store_true",
                         help="Disable strict keyword evidence gating to reproduce the original baseline.")
+    parser.add_argument("--encoder", choices=["concept", "minilm"], default="concept")
     args = parser.parse_args()
-    print(json.dumps(run(strict_evidence=not args.baseline), indent=2))
+    model = None
+    if args.encoder == "minilm":
+        from sentence_encoder import SentenceEncoder
+        model = SentenceEncoder()
+    print(json.dumps(run(strict_evidence=not args.baseline, encoder=model), indent=2))

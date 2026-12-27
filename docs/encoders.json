@@ -1,0 +1,66 @@
+{
+  "concept": {
+    "version": "studio-concepts-2",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.12.10",
+    "rss_mib": 59.8,
+    "bytes_per_vector": 8192,
+    "test": {
+      "answerable": 24,
+      "absent": 12,
+      "hit@5": 1,
+      "mrr@10": 1.0,
+      "false_answers": 0,
+      "stale": 0,
+      "withdrawn": 0,
+      "wrong_workspace": 0,
+      "median_ms": 0.229,
+      "p95_ms": 0.356,
+      "not_first": []
+    },
+    "top_one": {
+      "literal": 12,
+      "paraphrase": 12
+    },
+    "probe_ranks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "minilm": {
+    "version": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:onnx-mean256-v1",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.12.10",
+    "rss_mib": 179.8,
+    "bytes_per_vector": 1536,
+    "test": {
+      "answerable": 24,
+      "absent": 12,
+      "hit@5": 1,
+      "mrr@10": 1.0,
+      "false_answers": 2,
+      "stale": 0,
+      "withdrawn": 0,
+      "wrong_workspace": 0,
+      "median_ms": 4.113,
+      "p95_ms": 5.386,
+      "not_first": []
+    },
+    "top_one": {
+      "literal": 12,
+      "paraphrase": 12
+    },
+    "probe_ranks": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

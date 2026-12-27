@@ -25,7 +25,7 @@ The green active state is separate from the yellow passage highlight. Conflict m
 1. `app.py` validates a workspace ID and query. `local.py` opens a short SQLite transaction for that request.
 2. `search.py` joins `workspace → document → revision → passage` via document ownership. The eligible set contains only active revisions effective by today. A partial unique index permits one active revision per logical document.
 3. Keyword mode creates a temporary FTS5 index over that set. BM25 statistics cannot be influenced by another workspace. Rebuilding it is an intentional small-corpus tradeoff.
-4. Semantic mode uses `ConceptEncoder`. It maps studio synonyms to shared coordinates and hashes residual words into a 512-dimensional vector. L2 normalization turns a dot product into cosine similarity. It uses a fixed 0.32 threshold. This vocabulary will miss unrelated meanings.
+4. Semantic mode defaults to `ConceptEncoder`. It maps studio synonyms to shared coordinates and hashes residual words into a signed 2,048-dimensional vector. An optional local MiniLM model encodes 384 dimensions. Both use L2 normalization and a 0.32 cosine threshold. See the [measured comparison](BENCHMARK.md#optional-sentence-encoder).
 5. Hybrid mode gives each passage a contribution of `1 / (60 + rank)` per list it appears in. A first-place keyword result and a second-place semantic result score about 0.0325 together. Scores are for ordering, not confidence.
 6. Each passage retains `[start, end)` character offsets in decoded source text. Revisions have immutable bodies. A new revision gets new passages. The API returns history only through the owning workspace.
 
@@ -43,7 +43,7 @@ Use a practice branch. Read the test before opening the corresponding solution. 
 | BS-04 · Product | Make the client switch preserve the question. Add conflict and retirement paths. | The review fixture shows both records until one is retired. No old date reappears. |
 | BS-05 · Measurement | Recreate the grouped benchmark from `fixtures.py`. | You can explain a false match, reproduce each count and identify the slowest retrieval path. |
 
-## Next release ideas
+## Completed release exercises through v1.1.0
 
 **First exercise · Reject weak matches.** Query “Speaker biographies”. Keyword search finds speaker notes. Design a two-word evidence check on new development questions such as “tablet warranty” versus “tablet delivery”. Keep the original results as a baseline. Add at least twelve new questions from unseen topics for confirmation. Report both false matches and lost correct hits.
 
