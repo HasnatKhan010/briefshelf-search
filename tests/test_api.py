@@ -29,6 +29,12 @@ class WebTests(unittest.TestCase):
         self.assertEqual(hit["text"], "Coffee ☕")
         self.assertEqual(c.get(f"/api/1/documents/{hit['doc']}").status_code, 404)
 
+    def test_bom_does_not_hide_truncated_upload(self):
+        raw = b"\xef\xbb\xbf" + b"x" * 250001
+        response = self.client.post("/api/1/documents", data={"title":"Plan","effective":"2025-01-01"},
+                                    files={"file":("large.md", raw)})
+        self.assertEqual(response.status_code, 422)
+
     def test_invalid_upload(self):
         res = self.client.post("/api/1/documents", data={"title":"Plan","effective":"2025-01-01"},
                                files={"file":("bad.txt", b"\xff")})

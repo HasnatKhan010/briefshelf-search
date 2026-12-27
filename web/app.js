@@ -1,5 +1,5 @@
 let ws=1, clients=[], view='search', query='When is the revised handoff?', mode='hybrid'
-let results=[], selected=0, versions=[], current, renderId=0
+let results=[], selected=0, versions=[], current, renderId=0, previewId=0
 const tabs = [['search','Search'],['library','Documents']]
 async function start() {
   clients = await api('workspaces')
@@ -45,7 +45,7 @@ async function navigate(page) {
     return
   }
   $('#body').innerHTML=`<div class="split"><div><div class="row spread count"><h2>${results.length} ${searching ? (results.length===1?'passage':'passages'):(results.length===1?'document':'documents')}</h2><small>${searching?'Ranked by relevance':'Latest revision'}</small></div><div id="hits"></div></div><aside class="box" id="source"></aside></div>`
-  await selectHit(0)
+  await selectHit(0, results[0].doc, false)
 }
 function setMode(value) {
   query=$('#query input').value.trim()
@@ -58,20 +58,24 @@ function listHits(){
     ${r.text?`<p>${esc(r.text)}</p>`:''}
     <div class="row spread"><small>${date(r.effective)}</small>${r.conflicts?.length?'<span class="tag warn">Review conflict</span>':`<small>${Object.entries(r.ranks||{}).map(([k,v])=>k+' #'+v).join(' · ')}</small>`}</div></button>`).join('')
 }
-async function selectHit(i,doc=results[i].doc) {
+async function selectHit(i,doc=results[i].doc,scroll=true) {
   const id=renderId
+  const request=++previewId
   selected=i
   listHits()
+  $('#source').textContent='Opening source…'
   const data=await api(`${ws}/documents/${doc}`)
-  if (id!==renderId || selected!==i) return
+  if (id!==renderId || request!==previewId) return
   versions=data
   showRevision(0)
-  if (window.innerWidth<720 && document.activeElement?.classList.contains('hit')) $('#source').scrollIntoView({behavior:'smooth'})
+  if (scroll && window.innerWidth<=760) $('#source').scrollIntoView()
 }
 function showRevision(index) {
   const r=current=versions[index], hit=results[selected]
-  const exact=r.revision===hit.revision && !!hit.text
-  const text=exact?esc(r.body.slice(0,hit.start))+'<mark>'+esc(hit.text)+'</mark>'+esc(r.body.slice(hit.end)):esc(r.body)
+  const exact=r.revision===hit.revision && r.status==='active' && !!hit.text
+  // Python offsets count Unicode code points, JS string slices count UTF-16 units.
+  const chars=exact ? Array.from(r.body) : []
+  const text=exact?esc(chars.slice(0,hit.start).join(''))+'<mark>'+esc(hit.text)+'</mark>'+esc(chars.slice(hit.end).join('')):esc(r.body)
   const conflict=exact && hit.conflicts.length
   $('#source').innerHTML=`<div class="row spread eyebrow"><span class="kicker row">${icon('book',16)} Source preview</span><span class="tag ${r.status==='active'?'':'gray'}">${r.status}</span></div>
     <article><h2>${esc(r.title)}</h2><p class="meta">Revision ${r.number} &nbsp;·&nbsp; Effective ${date(r.effective)}</p>
@@ -97,13 +101,13 @@ function retire(){
 function addSource(revise=false){
   const r=revise?current:{}
   modal(revise?'New revision':'Add a source',`<label>Document title<input name="title" required maxlength="120" value="${esc(r.title)}" ${revise?'readonly':''}></label>
-  <div class="grid"><label>Effective date<input type="date" name="effective" required value="${new Date().toISOString().slice(0,10)}"></label>
+  <div class="grid"><label>Effective date<input type="date" name="effective" required max="${today()}" value="${today()}"></label>
   <label>Fact key · optional<input name="topic" maxlength="48" value="${esc(r.topic)}" placeholder="deadline" ${revise?'readonly':''}></label></div>
   <small>Use the same key on separate sources to flag differences in their first paragraphs.</small>
   <label>Paste text or Markdown<textarea rows="4" name="body">${esc(r.body)}</textarea></label>
   <label>Or use a .txt or .md file instead<input type="file" name="file" accept=".md,.txt"></label>
   <label class="row"><input type="checkbox" name="replace" value="true" ${revise?'required':''}>Replace an active version with the same title</label>`,'Save source',async form=>{
-    if (!form.get('file').size) form.delete('file')
+    if (!form.get('file').name) form.delete('file')
     await api(`${ws}/documents`,form)
     await navigate('library')
   })

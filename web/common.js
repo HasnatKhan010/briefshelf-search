@@ -47,7 +47,12 @@ function fail(error) {
   else notify(error.message)
 }
 window.addEventListener('unhandledrejection', e => fail(e.reason))
+function today() {
+  const now = new Date()
+  return new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
 async function api(url, data, method) {
+  if (window.demoApi) return window.demoApi(url, data)
   const config = {method:method || (data === undefined ? 'GET' : 'POST')}
   if (data instanceof FormData) config.body = data
   else if (data !== undefined) {
