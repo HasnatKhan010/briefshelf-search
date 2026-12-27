@@ -69,6 +69,29 @@ function rankDemo(active, query, mode, {groups, stop}) {
     })
 }
 
+const logs = new Map()
+let nextId = 1
+
+function trackDemo(db, workspace, log, mutate, removed) {
+  function top(q) {
+    const active = db.records.filter(r=>r.workspace===workspace && r.status==='active').reverse()
+    const hit = rankDemo(active,q.query,q.mode,db)[0]
+    if (!hit) return null
+    const {doc,revision,title,number,text,conflicts} = hit
+    return {doc,revision,title,number,text,conflicts:conflicts.map(({doc,revision,title,text})=>({doc,revision,title,text}))}
+  }
+  const before = log.queries.map(top)
+  mutate()
+  log.queries.forEach((q,i)=>{
+    const previous = before[i], latest = top(q)
+    if (JSON.stringify(previous)===JSON.stringify(latest)) return
+    const kind = !latest || (previous && previous.revision===removed) ? 'Source removed' :
+      previous ? 'Source changed' : 'New match'
+    log.events.unshift({...q,id:nextId++,previous,latest,kind,acknowledged:false,
+      created:new Date().toISOString().slice(0,19).replace('T',' ')})
+  })
+}
+
 async function demoApi(url, data) {
   const db = await seed
   const {clients, records} = db
@@ -84,13 +107,22 @@ async function demoApi(url, data) {
   const {pathname, searchParams} = new URL('/' + url, location.origin)
   const [scope, resource, id, status] = pathname.slice(1).split('/')
   const workspace = Number(scope)
+  if (!logs.has(workspace)) logs.set(workspace,{queries:[],events:[]})
+  const log = logs.get(workspace)
+  if (resource==='changes') {
+    if (id==='ack') log.events.find(e=>e.id===Number(status)).acknowledged=true
+    else if (id==='remove') log.queries=log.queries.filter(q=>q.id!==Number(status))
+    else if (data && !log.queries.some(q=>q.query===data.query && q.mode===data.mode))
+      log.queries.push({...data,id:nextId++})
+    return log
+  }
   const history = records.filter(r => r.workspace === workspace).reverse()
   if (resource === 'search')
     return rankDemo(history.filter(r => r.status === 'active'), searchParams.get('q'), searchParams.get('mode'), db)
   if (resource === 'revisions') {
     const row = history.find(r => r.revision === Number(id) && r.status === 'active')
     if (!row) throw Error('No active revision found.')
-    row.status = status
+    trackDemo(db,workspace,log,()=>{ row.status = status },row.revision)
     return {status}
   }
   if (id) return history.filter(r => r.doc === Number(id))
@@ -109,10 +141,12 @@ async function demoApi(url, data) {
   if (effective > today() || (old && effective < old.effective)) throw Error('Check the effective date.')
   if (old && !data.has('replace')) throw Error('Confirm replacement of the existing title.')
   if (old && topic && topic !== old.topic) throw Error('Keep the original fact key.')
-  if (old?.status === 'active') old.status = 'superseded'
   const revision = records.length + 1
-  records.push({workspace, revision, doc:old?.doc ?? revision, number:(old?.number || 0) + 1,
-    title, topic:old?.topic ?? topic, effective, body, status:'active'})
+  trackDemo(db,workspace,log,()=>{
+    if (old?.status === 'active') old.status = 'superseded'
+    records.push({workspace, revision, doc:old?.doc ?? revision, number:(old?.number || 0) + 1,
+      title, topic:old?.topic ?? topic, effective, body, status:'active'})
+  })
   return {revision}
 }
 window.demoApi = demoApi

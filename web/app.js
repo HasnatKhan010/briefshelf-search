@@ -1,6 +1,6 @@
 let ws=1, clients=[], view='search', query='When is the revised handoff?', mode='hybrid'
 let results=[], selected=0, versions=[], current, renderId=0, previewId=0
-const tabs = [['search','Search'],['library','Documents']]
+const tabs = [['search','Search'],['library','Documents'],['changes','Changes']]
 async function start() {
   clients = await api('workspaces')
   await navigate(view)
@@ -19,17 +19,26 @@ async function changeClient(value){
 }
 async function navigate(page) {
   view=page
+  $('#toast').hidden=true
   const id=++renderId
+  $('#main').textContent='Loading…'
+  const state=await api(ws+'/changes')
+  if (id!==renderId) return
+  inbox=state
+  const count=inbox.events.filter(e=>!e.acknowledged).length
+  tabs[2][1]=count?'Changes ('+count+')':'Changes'
   header(tabs,view,btn('Add source','addSource()','dark','plus'))
   const searching = page==='search'
-  $('#main').innerHTML = `<div class="intro"><div><h1>${searching?'Search the brief':'Documents'}</h1>
-      <p class="sub">${searching?'Find the current answer in your client’s notes and revisions.':'Inspect revisions and manage the sources available to search.'}</p></div>${picker()}</div>
+  const changes = page==='changes'
+  $('#main').innerHTML = `<div class="intro"><div><h1>${changes?'Decision changes':searching?'Search the brief':'Documents'}</h1>
+      <p class="sub">${changes?'Review changes to the top passage for each saved query.':searching?'Find the current answer in your client’s notes and revisions.':'Inspect revisions and manage the sources available to search.'}</p></div>${picker()}</div>
     ${searching ? `<form class="line box query" id="query">${icon('search',23)}
         <input aria-label="Search terms" required maxlength="500" value="${esc(query)}" placeholder="Search project notes…">
         <button class="primary">Search</button></form>
       <div class="row spread modes"><div class="row segmented">${['hybrid','keyword','semantic'].map(m=>btn(m,`setMode('${m}')`,mode===m?'chosen':'')).join('')}</div>
-        <small class="row">${icon('check',15)}Active revisions only</small></div>` : ''}
+        ${btn('Save query','saveQuery()','small','plus')}</div>` : ''}
     <div id="body">Loading…</div>`
+  if (changes) return renderChanges()
   if (searching) {
     $('#query').onsubmit = e=>{e.preventDefault(); setMode(mode)}
     const data=await api(`${ws}/search?mode=${mode}&q=${encodeURIComponent(query)}`)
@@ -83,7 +92,8 @@ function showRevision(index) {
     ${conflict?`<div class="notice warn"><b>Conflicting records</b><p>Check both sources and retire the outdated revision before exporting.</p>${hit.conflicts.map(x=>`<p class="top">${esc(x.text)}</p>${btn(esc(x.title),`selectHit(${selected},${x.doc})`,'small top','file')}`).join('')}</div>`:''}
     <div class="row top">${exact&&!conflict?btn('Export passage','exportHit()','small','download'):''}
     ${r.status==='active'?btn('New revision','addSource(true)','small','plus')+btn('Retire','retire()','small ghost','minus'):''}</div></article>
-    <section class="versions"><div class="kicker row">${icon('clock',15)} Revision history</div>
+    <section class="versions"><div class="row spread"><div class="kicker row">${icon('clock',15)} Revision history</div>
+    ${versions.length>1?btn('Compare','compareVersions()','small','swap'):''}</div>
     ${versions.map((v,i)=>btn(`<b>v${v.number}</b> ${date(v.effective)}<span>${v.status}</span>`,`showRevision(${i})`,'wide ghost rev '+(i===index?'active':''))).join('')}</section>`
 }
 function exportHit(){
