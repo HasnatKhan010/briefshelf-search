@@ -126,6 +126,11 @@ class ShelfTests(unittest.TestCase):
         # overlap on the 4-token passage "Printing invoice for the workshop handbook is $240."
         self.assertEqual(gated_semantic_false, ["printing schedule"])
 
+    def test_specific_venue_outweighs_where_regardless_of_order(self):
+        enc = ConceptEncoder()
+        for phrase in ("where venue budget", "venue budget where"):
+            self.assertEqual(enc.encode(phrase).tolist(), enc.encode("venue budget").tolist())
+
     def test_encoder_v2_dimensions_norm_and_collision_fixes(self):
         enc = ConceptEncoder()
         self.assertEqual(enc.version, "studio-concepts-2")

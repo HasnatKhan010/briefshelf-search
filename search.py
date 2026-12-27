@@ -39,9 +39,10 @@ class ConceptEncoder:
     def encode(self, text):
         vector = np.zeros(self.dim, dtype=np.float32)
         buckets = self.dim - self.reserved
-        for term in set(tokens(text)):
+        for term in sorted(set(tokens(text))):
             if term in self.groups:
-                vector[self.groups[term]] = 0.6 if term == "where" else 2.0
+                index = self.groups[term]
+                vector[index] = max(vector[index], 0.6 if term == "where" else 2.0)
             else:
                 # 5-byte blake2s digest: 4 bytes choose bucket, 1 bit chooses sign (±1)
                 # so residual collisions cancel in expectation rather than adding constructively.
