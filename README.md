@@ -4,7 +4,7 @@
 
 **[Open Fieldwork Studio](https://fieldwork-studio-hk.vercel.app/)** · [Workspace guide](https://github.com/HasnatKhan010/briefshelf-search/tree/main/cloud)
 
-Sign in with a synced passkey, open BriefShelf, and wait for **Synced** before leaving. To collaborate, create a separate workspace under **New workspace → Manage team** and share a single-use invitation. Editors can change all three tools. The GitHub Pages demo is separate and resets on reload.
+Sign in with a passkey or [username and password](https://fieldwork-studio-hk.vercel.app/?method=password), open BriefShelf, and wait for **Synced** before leaving. To collaborate, create a separate workspace under **New workspace → Manage team** and share a single-use invitation. Editors can change all three tools. The GitHub Pages demo is separate and resets on reload.
 
 **Find the current client decision — and quote the exact passage that proves it.**
 

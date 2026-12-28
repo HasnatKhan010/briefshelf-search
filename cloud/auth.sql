@@ -4,6 +4,13 @@ CREATE TABLE IF NOT EXISTS accounts (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS auth_passwords (
+  username text PRIMARY KEY,
+  account_id uuid UNIQUE NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  salt bytea NOT NULL,
+  verifier bytea NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS auth_passkeys (
   credential_id text PRIMARY KEY,
   account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

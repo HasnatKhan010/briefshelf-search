@@ -37,26 +37,80 @@ function signin(){
     <h1>From client notes<br>to final proofs.</h1><p>Turn briefs into tasks, weigh options together and share designs for approval.</p>
     <div class="prints" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <div class="login panel"><h2>${invite?'Join a workspace':'Your workspace'}</h2>
-    <p>Use a passkey from your device or password manager. Keep a synced copy so you can sign in elsewhere.</p>
-    <button id="login" class="solid">Sign in with a passkey →</button>
-    <hr><label>New here? Enter your display name<input id="name" placeholder="Your name" maxlength="64" autocomplete="nickname"></label>
-    <button id="register">Create account</button><small>There’s no email reset. Losing your only passkey means losing access.</small>
+    <div class="methods"><button id="keyMode">Passkey</button><button id="passwordMode">Password</button></div>
+    <div id="keys">
+      <button id="login" class="solid">Sign in with a passkey →</button>
+      <hr><label>New here? Enter your display name<input id="name" placeholder="Your name" maxlength="64" autocomplete="nickname"></label>
+      <button id="register">Create account with a passkey</button>
+      <small>Approve your device’s prompt. If you don’t have a passkey manager or Windows Hello, choose Password to create an account.</small>
+    </div>
+    <form id="passwordForm" hidden>
+      <label>Username<input id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. studio_24" required maxlength="32" minlength="3"></label>
+      <label>Password<input id="password" name="password" type="password" minlength="15" maxlength="256" required placeholder="At least 15 characters"></label>
+      <small id="passwordHelp"></small>
+      <button class="solid" id="submitPassword" type="submit"></button>
+      <button id="switchPassword" type="button"></button>
+    </form>
     <p id="notice" role="alert"></p></div></section>`
+  let creating=true
+  const finish=()=>{
+    channel?.postMessage('session')
+    localStorage.removeItem('fieldwork-space')
+    location.reload()
+  }
+  function usePassword(on){
+    el('notice').textContent=''
+    el('keys').hidden=on
+    el('passwordForm').hidden=!on
+    el('keyMode').setAttribute('aria-pressed',String(!on))
+    el('passwordMode').setAttribute('aria-pressed',String(on))
+    el('password').autocomplete=creating?'new-password':'current-password'
+    el('passwordHelp').textContent=creating?
+      'Use a unique username. Teammates see this name. Save your password securely. There’s no email reset.':
+      'For accounts created with a password. Choose Passkey if you originally used one.'
+    el('submitPassword').textContent=creating?'Create account':'Sign in'
+    el('switchPassword').textContent=creating?'Already registered? Sign in':'New here? Create account'
+  }
+  el('keyMode').onclick=()=>usePassword(false)
+  el('passwordMode').onclick=()=>usePassword(true)
+  el('switchPassword').onclick=()=>{
+    creating=!creating
+    el('password').value=''
+    usePassword(true)
+  }
+  usePassword(params.get('method')==='password'||!window.PublicKeyCredential)
+  function waiting(on){
+    for(const id of ['login','register','keyMode','passwordMode','submitPassword','switchPassword'])el(id).disabled=on
+  }
+  el('passwordForm').onsubmit=async e=>{
+    e.preventDefault()
+    waiting(true)
+    el('notice').textContent=creating?'Creating account…':'Signing in…'
+    try{
+      await post(creating?'passwordRegister':'passwordLogin',{username:el('username').value,password:el('password').value})
+      finish()
+    }catch(e){
+      el('notice').textContent=e.message
+      waiting(false)
+    }
+  }
   for(const op of ['register','login'])el(op).onclick=async()=>{
     const name=el('name').value.trim()
     if(op==='register'&&!name){el('name').focus();return}
-    el('register').disabled=el('login').disabled=true
-    el('notice').textContent='Waiting for your device…'
+    waiting(true)
+    el('notice').textContent='Check your device for the passkey prompt…'
     try{
       const optionsJSON=await post(op+'Options',{name})
       const start=op==='register'?SimpleWebAuthnBrowser.startRegistration:SimpleWebAuthnBrowser.startAuthentication
       await post(op,{credential:await start({optionsJSON})})
-      channel?.postMessage('session')
-      localStorage.removeItem('fieldwork-space')
-      location.reload()
+      finish()
     }catch(e){
-      el('notice').textContent=e.message
-      el('register').disabled=el('login').disabled=false
+      const denied=['NotAllowedError','AbortError','NotSupportedError','SecurityError'].includes(e.name)||
+        /timed out|not allowed|cancelled|not supported/i.test(e.message)
+      el('notice').textContent=!denied?e.message:op==='register'?
+        'Passkey setup didn’t finish. Retry and approve the prompt, or choose Password above to create your first account.':
+        'Passkey sign-in didn’t finish. Retry using the device or password manager where you saved your passkey.'
+      waiting(false)
     }
   }
 }
