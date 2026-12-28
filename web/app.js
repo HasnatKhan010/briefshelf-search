@@ -3,12 +3,24 @@ let results=[], selected=0, versions=[], current, renderId=0, previewId=0
 const tabs = [['search','Search'],['library','Documents'],['changes','Changes'],['tasks','Tasks']]
 async function start() {
   clients = await api('workspaces')
+  if(!clients.some(c=>c.id===ws)) ws=clients[0].id
   await navigate(view)
 }
 function picker(){
-  return `<div class="row picker">${icon('folder',19)}<select aria-label="Workspace" onchange="changeClient(this.value)">${options(clients,ws)}<option value="new">＋ New workspace</option></select></div>`
+  const noun=window.cloud?'Collection':'Workspace'
+  return `<div class="row picker">${icon('folder',19)}<select aria-label="${noun}" onchange="changeClient(this.value)">${options(clients,ws)}<option value="new">＋ New ${noun.toLowerCase()}</option>${window.cloud?'<option value="rename">Rename collection…</option>':''}</select></div>`
 }
 async function changeClient(value){
+  if(window.cloud && (value==='new'||value==='rename')){
+    $('.picker select').value=String(ws)
+    const rename=value==='rename', current=clients.find(c=>c.id===ws)
+    const title=rename?'Rename collection':'Create collection'
+    modal(title,`<label>Collection name<input name="name" required maxlength="64" value="${rename?esc(current.name):''}"></label><small>Everyone in this team workspace can access all its collections.</small>`,title,async form=>{
+      ws=(await api('workspaces',{name:form.get('name'),rename:rename?current.id:null})).id
+      await start()
+    })
+    return
+  }
   if(value === 'new') {
     $('.picker select').value = String(ws)
     modal('Create a workspace','<label>Client name<input name="name" required maxlength="64" placeholder="Studio name"></label>', 'Create workspace', async form=>{
@@ -32,7 +44,7 @@ async function navigate(page) {
   const searching = page==='search'
   const changes = page==='changes'
   $('#main').innerHTML = `<div class="intro"><div><h1>${changes?'Decision <em>changes</em>':searching?'Search your <em>briefs</em>':'Document <em>library</em>'}</h1>
-      <p class="sub">${changes?'Review updates to your saved queries.':searching?'Find the latest decisions across your client’s notes and revisions.':'Browse sources and inspect their revision history.'}</p></div><div class="engraving" aria-hidden="true"></div></div>
+      <p class="sub">${changes?'Review updates to your saved queries.':searching?'Find the latest decisions across your client’s notes and revisions.':window.cloud?'Everyone in this team workspace can access all its collections.':'Browse sources and inspect their revision history.'}</p></div><div class="engraving" aria-hidden="true"></div></div>
     ${searching ? `<form class="line box query" id="query">${icon('search',23)}
         <input aria-label="Search terms" required maxlength="500" value="${esc(query)}" placeholder="Search project notes…">
         <kbd>/</kbd><button class="primary">Search ${icon('next',18)}</button></form>
@@ -174,4 +186,11 @@ document.addEventListener('keydown',async e=>{
   if (view!=='search') await navigate('search')
   $('#query input')?.select()
 })
-start()
+if (window.cloud) {
+  query=''
+  if(view==='search') view='library'
+  document.querySelector('header .demo')?.remove()
+  const detail=document.querySelector('footer > span')
+  if(detail) detail.textContent='Shared collection'
+  window.cloud.register({read:readShelf, write:writeShelf, refresh:start})
+} else start()

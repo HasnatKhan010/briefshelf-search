@@ -1,0 +1,6 @@
+.vercel
+node_modules/
+public/
+.local-data/
+__pycache__/
+.env*
