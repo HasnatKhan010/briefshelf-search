@@ -1,4 +1,5 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { promisify } from 'node:util'
+import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { parse, serialize } from 'cookie'
 import {
   generateAuthenticationOptions, generateRegistrationOptions,
@@ -25,7 +26,7 @@ function failed() {
   reject('Passkey verification failed. Start again.', 400, true)
 }
 
-async function throttle(db, req) {
+async function throttle(db, req, bucket=null, limit=30) {
   const remote = (process.env.VERCEL === '1' && req.headers['x-vercel-forwarded-for']) ||
     req.socket?.remoteAddress || 'local'
   const {rows} = await db.query(`
@@ -34,8 +35,8 @@ async function throttle(db, req) {
       hits = CASE WHEN auth_limits.expires_at <= now() THEN 1 ELSE auth_limits.hits + 1 END,
       expires_at = CASE WHEN auth_limits.expires_at <= now()
         THEN excluded.expires_at ELSE auth_limits.expires_at END
-    RETURNING hits`, [hash(String(remote))])
-  if (rows[0].hits > 30) reject('Too many requests. Try again in a minute.', 429)
+    RETURNING hits`, [hash(bucket||String(remote))])
+  if (rows[0].hits > limit) reject('Too many requests. Try again in a minute.', 429)
 }
 
 async function options(db, res, body, origin, rpID, oldFlow) {
@@ -94,6 +95,42 @@ async function login(db, verify) {
   return key.account_id
 }
 
+const derive = promisify(scrypt)
+async function passwordAccount(db,body,req) {
+  const creating=body.op==='passwordRegister'
+  const username=typeof body.username==='string'?body.username.trim().toLowerCase():''
+  const password=body.password
+  if(!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username))
+    reject('Use 3–32 letters or digits. Hyphens and underscores are allowed after the first character.',400,true)
+  if(typeof password!=='string'||password.length>256||[...password].length<15||!password.trim())
+    reject('Choose a password of 15–256 characters.',400,true)
+  await throttle(db,req,'password:'+username,10)
+  const {rows:[row]}=await db.query('SELECT account_id,salt,verifier FROM auth_passwords WHERE username=$1',[username])
+  const salt=row?.salt||randomBytes(16)
+  const verifier=await derive(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})
+  if(!creating){
+    if(!timingSafeEqual(verifier,row?.verifier||Buffer.alloc(32))||!row)
+      reject('Username or password did not match.',401,true)
+    return row.account_id
+  }
+  if(row)reject('That username is taken. Try another or sign in.',409,true)
+  const account=randomUUID()
+  await db.query('INSERT INTO accounts(id,name) VALUES ($1,$2)',[account,username])
+  const result=await db.query(`INSERT INTO auth_passwords(username,account_id,salt,verifier)
+    VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING account_id`,[username,account,salt,verifier])
+  if(!result.rows.length)reject('That username is taken. Try another.',409)
+  return account
+}
+
+async function issueSession(db,res,session,origin,account){
+  const token=random()
+  await db.query('DELETE FROM auth_sessions WHERE token_hash=$1',[session])
+  await db.query('INSERT INTO auth_sessions(token_hash,account_id,origin) VALUES($1,$2,$3)',
+    [hash(token),account,origin])
+  res.setHeader('Set-Cookie',[cookie(FLOW,'',0),cookie(SESSION,token,14*86400)])
+  return ok()
+}
+
 // The caller checks the configured origin before entering this transaction.
 export async function auth(db, req, res, body, origin) {
   const rpID = new URL(origin).hostname
@@ -101,8 +138,14 @@ export async function auth(db, req, res, body, origin) {
   const session = tokenHash(cookies[SESSION])
   const flowToken = tokenHash(cookies[FLOW])
   const {op} = body
-  if (['registerOptions','loginOptions','register','login'].includes(op))
+  if (['registerOptions','loginOptions','register','login','passwordLogin','passwordRegister'].includes(op))
     await throttle(db, req)
+  if(op==='passwordRegister'||op==='passwordLogin'){
+    await db.query('DELETE FROM auth_limits WHERE expires_at<=now()')
+    await db.query('DELETE FROM auth_sessions WHERE expires_at<=now()')
+    const account=await passwordAccount(db,body,req)
+    return issueSession(db,res,session,origin,account)
+  }
   if (op === 'registerOptions' || op === 'loginOptions')
     return options(db, res, body, origin, rpID, flowToken)
   if (op === 'register' || op === 'login') {
@@ -116,12 +159,7 @@ export async function auth(db, req, res, body, origin) {
     const verify = {response, expectedChallenge: flow.challenge,
       expectedOrigin: origin, expectedRPID: rpID, requireUserVerification: true}
     const account = op === 'register' ? await register(db,flow,verify) : await login(db,verify)
-    const token = random()
-    await db.query('DELETE FROM auth_sessions WHERE token_hash=$1',[session])
-    await db.query('INSERT INTO auth_sessions(token_hash,account_id,origin) VALUES($1,$2,$3)',
-      [hash(token), account, origin])
-    res.setHeader('Set-Cookie', [cookie(FLOW,'',0), cookie(SESSION,token,14*86400)])
-    return ok()
+    return issueSession(db,res,session,origin,account)
   }
   const {rows:[user]} = session ? await db.query(`SELECT a.id,a.name FROM accounts a
     JOIN auth_sessions s ON s.account_id=a.id

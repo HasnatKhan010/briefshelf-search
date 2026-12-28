@@ -35,3 +35,11 @@
 .fieldwork summary{cursor:pointer;margin:26px 0}
 @media(max-width:820px){.welcome,.suite{grid-template-columns:1fr}.welcome{gap:4px}.welcome .prints{display:none}.welcome>div:first-child p{font-size:16px}.fieldwork h1{font-size:46px}
 #cloudbar{gap:8px 14px;font-size:12px}#cloudbar select{max-width:48%}#sync{margin:0}#cloudbar a:nth-child(3){margin-left:auto}}
+.login .methods{display:flex;background:#ecefe7;border-radius:10px;padding:4px;margin:20px 0}
+.login .methods button{background:transparent;border:0;margin:0;padding:9px}
+.login .methods [aria-pressed=true]{background:white;box-shadow:0 1px 4px #21382b22;font-weight:600}
+.login #switchPassword{border:none;background:none;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.login #notice:empty{display:none}
+.login #notice{font-size:14px}
+#passwordForm label{font-weight:600;font-size:14px}
+#passwordForm input{font-weight:400;font-size:16px}
