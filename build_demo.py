@@ -9,7 +9,7 @@ from local import connect
 
 out = Path("_site")
 out.mkdir(exist_ok=True)
-for asset in ("app.js", "changes.js", "base.css", "common.js", "style.css", "logo.svg",
+for asset in ("work.js","work.css","app.js", "changes.js", "base.css", "common.js", "style.css", "logo.svg",
               "font.css", "OFL.txt", "news-normal.woff2", "news-italic.woff2",
               "Newsreader-OFL.txt", "books.webp"):
     shutil.copy(Path("web") / asset, out / asset)
