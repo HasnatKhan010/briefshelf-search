@@ -2,6 +2,8 @@
 
 # BriefShelf
 
+[Verify your recovery email](https://fieldwork-studio-hk.vercel.app/) in Account settings before using [Forgot password](https://fieldwork-studio-hk.vercel.app/?method=reset).
+
 **[Open Fieldwork Studio](https://fieldwork-studio-hk.vercel.app/)** · [Workspace guide](https://github.com/HasnatKhan010/briefshelf-search/tree/main/cloud)
 
 Sign in with a passkey or [username and password](https://fieldwork-studio-hk.vercel.app/?method=password), open BriefShelf, and wait for **Synced** before leaving. To collaborate, create a separate workspace under **New workspace → Manage team** and share a single-use invitation. Editors can change all three tools. The GitHub Pages demo is separate and resets on reload.

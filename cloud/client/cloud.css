@@ -43,3 +43,10 @@
 .login #notice{font-size:14px}
 #passwordForm label{font-weight:600;font-size:14px}
 #passwordForm input{font-weight:400;font-size:16px}
+.fieldwork #mailForm{max-width:510px;margin:20px 0}
+.fieldwork #settings[open]{background:#fffefa;padding:16px 24px;border-radius:14px}
+.fieldwork #settings summary{font-weight:600}
+.fieldwork #forgot{font-size:14px;text-align:right;text-decoration:underline;border:0;background:transparent;margin:0 0 8px;padding:0}
+.fieldwork #mailStatus{font-weight:600;font-size:14px}
+.fieldwork #codeFields{margin-top:14px}
+.fieldwork #mailCode{font:16px monospace;letter-spacing:.08em}

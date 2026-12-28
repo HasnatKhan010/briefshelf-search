@@ -1,3 +1,5 @@
+import {waitUntil} from '@vercel/functions'
+import {deliver} from '../email.js'
 import {auth} from '../auth.js'
 import {workspace} from '../workspace.js'
 import {connect} from '../db.js'
@@ -18,6 +20,7 @@ export default async function handler(req,res){
   try{
     pool??=connect()
     if(cron){
+      await pool.query('DELETE FROM mail_codes WHERE expires<=now()')
       await clean(pool)
       return send(200,{ok:true})
     }
@@ -28,6 +31,7 @@ export default async function handler(req,res){
     const session=await auth(db,req,res,b,origin)
     const data=session.reply??await workspace(db,session.user,b)
     await db.query('commit')
+    if(session.delivery)waitUntil(deliver(session.delivery).catch(()=>console.error('Transactional email delivery failed')))
     send(200,data)
   }catch(e){
     if(db)await db.query(e.commitAuth===true?'commit':'rollback').catch(()=>{})
