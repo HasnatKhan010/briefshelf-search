@@ -1,6 +1,10 @@
 <div align="center">
 
-# BriefShelf · v1.1.0
+# BriefShelf
+
+**[Open Fieldwork Studio](https://fieldwork-studio-hk.vercel.app/)** · [Workspace guide](https://github.com/HasnatKhan010/briefshelf-search/tree/main/cloud)
+
+Sign in with a synced passkey, open BriefShelf, and wait for **Synced** before leaving. To collaborate, create a separate workspace under **New workspace → Manage team** and share a single-use invitation. Editors can change all three tools. The GitHub Pages demo is separate and resets on reload.
 
 **Find the current client decision — and quote the exact passage that proves it.**
 
@@ -20,7 +24,13 @@
 
 ## [Turn brief notes into a sourced checklist](https://hasnatkhan010.github.io/briefshelf-search/#tasks)
 
-Import up to 40 TXT or Markdown files at once in **Tasks**. Filter active revisions for dates, money or action words, or search **All lines**. Select evidence, assign owners, set dates and download a Markdown checklist with revision and line references. Suggestions use English keywords and need human review. Shared fact keys require resolution first. Task edits live in the tab, so export before reloading.
+Import up to 40 TXT or Markdown files at once in **Tasks**. Filter active revisions for dates, money or action words, or search **All lines**. Select evidence, assign owners, set dates and download a Markdown checklist with revision and line references. Suggestions use English keywords and need human review. Shared fact keys require resolution first. In the sample demo and local application, export task edits before reloading.
+
+## Shared collections
+
+In the hosted account version, each team starts with an empty **General** collection. All client folders inside that team share the same access. Use separate teams when clients need different permissions. Members share sources, revision history, saved queries, the change inbox, task owners, deadlines and completion. Acknowledging a change clears it for the team. A new revision gets its own task list so an earlier sign-off cannot silently carry over. Search terms and the selected view stay local unless you explicitly save a query.
+
+The hosted version uses the browser ranking engine. SQLite and MiniLM remain local options. To test the adapter against a temporary browser workspace, build the static demo and run `python cloud_adapter_check.py` with Playwright and Chromium installed.
 
 ## Try the handoff search
 

@@ -1,0 +1,7 @@
+node_modules
+.env*
+test/
+*.py
+__pycache__
+.local-data
+client/

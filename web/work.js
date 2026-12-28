@@ -29,7 +29,7 @@ async function taskDesk(id){
     <button class="primary" id="handoff">Download checklist</button></div>
     <div class="sheet"><div class="toolshelf"><input type="search" aria-label="Filter lines" placeholder="Filter lines">
     <select aria-label="Show lines">${['Suggestions','All lines','Actions','Dates','Money','Selected','Open tasks'].map(x=>'<option>'+x+'</option>').join('')}</select>
-    <b id="total" role="status"></b></div><div class="hint">English keyword suggestions can miss commitments. Use All lines to review everything. Resolve shared fact keys before selecting them. Export before reloading.</div>
+    <b id="total" role="status"></b></div><div class="hint">English keyword suggestions can miss commitments. Use All lines to review everything. Resolve shared fact keys before selecting them. ${window.cloud?'Assignments and completion are shared with your team.':'Export before reloading.'}</div>
     <div id="lines"></div></div></section>`
   const chosen=()=>rows.filter(r=>r.note.picked&&!r.conflict)
   const count=()=>{
@@ -54,6 +54,7 @@ async function taskDesk(id){
     document.querySelectorAll('.taskline').forEach((el,i)=>el.oninput=e=>{
       const input=e.target,n=list[i].note
       n[input.dataset.key]=input.type==='checkbox'?input.checked:input.value
+      window.cloud?.changed()
       el.lastElementChild.hidden=!n.picked
       if((mode==='Open tasks'||mode==='Selected')&&input.type==='checkbox')show(limit)
       else count()
