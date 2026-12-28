@@ -20,6 +20,7 @@ jobs:
       - run: python build_demo.py
       - run: pip install playwright && python -m playwright install chromium
       - run: python browser_check.py
+      - run: python workflow_check.py
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

@@ -18,6 +18,10 @@
 
 ---
 
+## [Turn brief notes into a sourced checklist](https://hasnatkhan010.github.io/briefshelf-search/#tasks)
+
+Import up to 40 TXT or Markdown files at once in **Tasks**. Filter active revisions for dates, money or action words, or search **All lines**. Select evidence, assign owners, set dates and download a Markdown checklist with revision and line references. Suggestions use English keywords and need human review. Shared fact keys require resolution first. Task edits live in the tab, so export before reloading.
+
 ## Try the handoff search
 
 Press **/** from any tab to select the search field. Use the copy icon to copy the exact highlighted passage, or open **Reading view** to inspect the full source. Press **Esc** to return. The library, saved queries and revision history follow the selected workspace.

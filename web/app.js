@@ -1,6 +1,6 @@
-let ws=1, clients=[], view='search', query='When is the revised handoff?', mode='hybrid'
+let ws=1, clients=[], view=location.hash==='#tasks'?'tasks':'search', query='When is the revised handoff?', mode='hybrid'
 let results=[], selected=0, versions=[], current, renderId=0, previewId=0
-const tabs = [['search','Search'],['library','Documents'],['changes','Changes']]
+const tabs = [['search','Search'],['library','Documents'],['changes','Changes'],['tasks','Tasks']]
 async function start() {
   clients = await api('workspaces')
   await navigate(view)
@@ -28,6 +28,7 @@ async function navigate(page) {
   const count=inbox.events.filter(e=>!e.acknowledged).length
   tabs[2][1]=count?'Changes ('+count+')':'Changes'
   header(tabs,view,btn('Add source','addSource()','dark','plus'))
+  if(page==='tasks')return taskDesk(id)
   const searching = page==='search'
   const changes = page==='changes'
   $('#main').innerHTML = `<div class="intro"><div><h1>${changes?'Decision <em>changes</em>':searching?'Search your <em>briefs</em>':'Document <em>library</em>'}</h1>
