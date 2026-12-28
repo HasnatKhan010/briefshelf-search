@@ -31,7 +31,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory="_site")) as
         if "--capture" in sys.argv and width in (390, 1366):
             page.screenshot(path=f"_site/check{width}.png")
     page.locator(".upload input").set_input_files([
-        {"name": "New client.md", "mimeType": "text/plain", "buffer": b"Notes\nSend client proofs by Monday"},
+        {"name": "New client.md", "mimeType": "text/plain", "buffer": b"Notes\nSend client proofs by Monday <test>"},
         {"name": "Budget.txt", "mimeType": "text/plain", "buffer": b"Budget $175"}])
     expect(page.locator("#toast")).to_contain_text("Imported 2 of 2")
     row = page.locator(".taskline").filter(has_text="Send client proofs")
@@ -44,7 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory="_site")) as
         page.locator("#handoff").click()
     body = saved.value.path().read_text(encoding="utf-8")
     assert all(x in body for x in ["Robin", "2027-06-15", "New client.md", "line 2"])
-    assert "$175" not in body
+    assert "$175" not in body and "<test>" not in body
     assert not errors, errors
     print("Tasks passed", url)
     browser.close()

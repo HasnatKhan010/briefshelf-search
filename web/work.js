@@ -67,8 +67,18 @@ async function taskDesk(id){
     count()
   }
   $('.work select').onchange=$('.work input[type=search]').oninput=()=>show()
-  $('#handoff').onclick=()=>save('handoff.md',chosen().map(({source,text,note:n})=>
-    '- ['+(n.done?'x':' ')+'] '+[n.action||text,n.owner,n.due].filter(Boolean).join(' · ')+'\n  > '+text+'\n  > '+source).join('\n\n'),'text/markdown')
+  const literal=s=>s.replace(/[\r\n]+/g,' ').replace(/[\\`*_[\]<>|&]/g,ch=>'\\'+ch)
+  $('#handoff').onclick=async()=>{
+    const active=(await api(workspace+'/documents')).filter(d=>d.status==='active')
+    if(id!==renderId)return
+    if(active.length!==docs.length||active.some(d=>!docs.some(old=>old.revision===d.revision))){
+      await navigate('tasks')
+      notify('Sources changed. Review the updated list before exporting.')
+      return
+    }
+    save('handoff.md',chosen().map(({source,text,note:n})=>
+    '- ['+(n.done?'x':' ')+'] '+[n.action||text,n.owner,n.due].filter(Boolean).map(literal).join(' · ')+'\n  > '+literal(text)+'\n  > '+literal(source)).join('\n\n'),'text/markdown')
+  }
   $('.upload input').onchange=async e=>{
     const files=Array.from(e.target.files),errors=[]
     if(files.length>40)return notify('Choose up to 40 files.')
