@@ -1,3 +1,4 @@
+import {emailAction} from './email.js'
 import { promisify } from 'node:util'
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { parse, serialize } from 'cookie'
@@ -96,18 +97,28 @@ async function login(db, verify) {
 }
 
 const derive = promisify(scrypt)
+async function newVerifier(password,salt=randomBytes(16)){
+  return {salt,verifier:await derive(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
+}
+async function checkPassword(row,value){
+  if(typeof value!=='string'||value.length>256)return false
+  return timingSafeEqual((await newVerifier(value,row.salt)).verifier,row.verifier)
+}
 async function passwordAccount(db,body,req) {
   const creating=body.op==='passwordRegister'
   const username=typeof body.username==='string'?body.username.trim().toLowerCase():''
   const password=body.password
-  if(!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username))
+  const byEmail=!creating&&username.length<=254&&username.includes('@')
+  if(!byEmail&&!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username))
     reject('Use 3–32 letters or digits. Hyphens and underscores are allowed after the first character.',400,true)
   if(typeof password!=='string'||password.length>256||[...password].length<15||!password.trim())
     reject('Choose a password of 15–256 characters.',400,true)
   await throttle(db,req,'password:'+username,10)
-  const {rows:[row]}=await db.query('SELECT account_id,salt,verifier FROM auth_passwords WHERE username=$1',[username])
+  const {rows:[row]}=await db.query(byEmail?
+    'SELECT account_id,salt,verifier FROM auth_passwords JOIN verified_emails USING(account_id) WHERE email=$1 FOR UPDATE OF auth_passwords':
+    'SELECT account_id,salt,verifier FROM auth_passwords WHERE username=$1 FOR UPDATE',[username])
   const salt=row?.salt||randomBytes(16)
-  const verifier=await derive(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})
+  const {verifier}=await newVerifier(password,salt)
   if(!creating){
     if(!timingSafeEqual(verifier,row?.verifier||Buffer.alloc(32))||!row)
       reject('Username or password did not match.',401,true)
@@ -161,9 +172,14 @@ export async function auth(db, req, res, body, origin) {
     const account = op === 'register' ? await register(db,flow,verify) : await login(db,verify)
     return issueSession(db,res,session,origin,account)
   }
-  const {rows:[user]} = session ? await db.query(`SELECT a.id,a.name FROM accounts a
+  const {rows:[user]} = session ? await db.query(`SELECT a.id,a.name,e.email, p.account_id IS NOT NULL AS password FROM accounts a LEFT JOIN verified_emails e ON e.account_id=a.id LEFT JOIN auth_passwords p ON p.account_id=a.id
     JOIN auth_sessions s ON s.account_id=a.id
     WHERE s.token_hash=$1 AND s.origin=$2 AND s.expires_at>now()`, [session, origin]) : {rows:[]}
+  if(['requestReset','resetPassword','requestEmail','verifyEmail'].includes(op)){
+    await throttle(db,req,null,15)
+    const limit=(key,n,phase)=>throttle(db,req,phase+':'+key,n)
+    return emailAction(db,user,body,{limit,checkPassword,newVerifier})
+  }
   if (op === 'logout' || op === 'logoutAll') {
     if (user && op === 'logoutAll')
       await db.query('DELETE FROM auth_sessions WHERE account_id=$1', [user.id])

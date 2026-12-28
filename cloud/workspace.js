@@ -33,7 +33,7 @@ export async function workspace(db,user,b){
       check(typeof name==='string'&&name.trim()&&name.length<=60)
       rooms.push(await first('insert into spaces(id,name,owner) values ($1,$2,$3) returning id,name,owner',randomUUID(),name.trim(),uid))
     }
-    return {spaces:rooms,user:{id:uid,name:user.name}}
+    return {spaces:rooms,user:{id:uid,name:user.name,email:user.email,password:user.password}}
   }
   if(op==='join'){
     check(typeof b.token==='string'&&b.token.length===43)

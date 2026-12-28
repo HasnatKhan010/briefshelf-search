@@ -4,11 +4,19 @@
 
 ## First workspace
 
-1. Choose **Passkey** or [**Password**](https://fieldwork-studio-hk.vercel.app/?method=password). For passkeys, enter a display name, approve the device prompt and keep a synced copy. If the prompt times out during first signup, use Password to register a new username and a password of 15–256 characters. For a returning password account choose **Already registered? Sign in**. These methods create separate accounts, even if the names match. There is no email recovery.
+1. Choose **Passkey** or [**Password**](https://fieldwork-studio-hk.vercel.app/?method=password). For passkeys, enter a display name, approve the device prompt and keep a synced copy. If the prompt times out during first signup, use Password to register a new username and a password of 15–256 characters. For a returning password account choose **Already registered? Sign in**. These methods create separate accounts, even if the names match. Password accounts can enable email sign-in and recovery under **Account settings**.
 2. Keep personal work in its own workspace. Choose **New workspace** for a team. In **Manage team**, create a link and send it privately. The first signed-in recipient who redeems it gains editor access. Links expire after 24 hours. Generating a replacement or removing a member cancels outstanding invitations.
 3. Pick a tool. All editors can see, edit and remove work in all three tools, including notes and uploads. A BriefShelf collection is a folder within a team. Use a separate workspace to separate access.
 4. Wait for **Synced** before switching devices. Active tabs check every nine seconds. Click outside a field or finish a dialog to receive a pending update. Each tool saves independently. A stale version is rejected. Use **Download edits** to retain a JSON reference before reloading and manually reapplying your changes. There is no automatic merge or offline queue. Image references in this file are not backup copies of artwork.
 5. Owners manage invitations, remove editors and delete workspaces. Editors can leave. Account settings include sign-out on every device and account deletion. Deleting an owner account also deletes their workspaces for everyone. Copies already downloaded by teammates cannot be recalled.
+
+## Email verification and password recovery
+
+Sign in to the [workspace home](https://fieldwork-studio-hk.vercel.app/) and open **Account settings → Verify email**. Request a code, enter it and confirm your current password. Each account can verify one address. Your team sees your display name, not your private contact address. The verification email is sent by Fieldwork Studio through AgentMail.
+
+After verification, use either the username or email when signing in. If you forget your password, open [Forgot password](https://fieldwork-studio-hk.vercel.app/?method=reset), request a code, and enter it with a new password of at least 15 characters. This signs out every session. Use the latest code within 15 minutes. Each code allows five attempts. An unverified address cannot recover a password. A contact address on a passkey account cannot replace the passkey.
+
+The provider processes addresses and outgoing messages. The database stores code digests. The daily job purges expired challenges. Configure AGENTMAIL_API_KEY in Vercel production and provision the sender in email.js. Run `vercel env run --environment production -- python test/email_browser.py` only against the linked Fieldwork project to test delivery with a disposable project inbox and account. This test consumes two emails and cleans up its own test data.
 
 ## Operating limits
 

@@ -31,6 +31,52 @@ function action(id,fn){
     try{await fn()}catch(e){alert(e.message)}finally{node.disabled=false}
   }
 }
+function mailForm(mode){
+  const reset=mode==='reset'
+  const needsPassword=reset||account?.password
+  return `<form id="mailForm">
+    <h2>${reset?'Reset password':'Verify your email'}</h2>
+    <p>${reset?'Enter the address you verified in Account settings.':needsPassword?'Verify your email to unlock password recovery and email sign-in. Your teammates won’t see it.':'Confirm your contact address. Your passkey remains required to sign in.'}</p>
+    <label>Email address<input id="address" type="email" required maxlength="254" autocomplete="email"></label>
+    <button type="button" id="sendCode">Send code</button>
+    <div id="codeFields" hidden>
+      <label>Code from email<input autocomplete="one-time-code" id="mailCode" maxlength="24" spellcheck="false" required></label>
+      ${needsPassword?`<label>${reset?'New password':'Current password'}<input id="mailPassword" type="password" required minlength="15" maxlength="256" autocomplete="${reset?'new':'current'}-password" placeholder="At least 15 characters"></label>`:''}
+      <button class="solid" id="confirmCode">${reset?'Reset password':'Verify email'}</button>
+    </div>
+    <p role="status" id="mailStatus"></p>
+    ${reset?'<button type="button" id="cancelReset">Back to sign in</button>':''}
+  </form>`
+}
+function bindMail(reset,done){
+  const status=el('mailStatus'),send=el('sendCode'),confirm=el('confirmCode'),address=el('address')
+  const fields=el('codeFields')
+  function disable(on){send.disabled=confirm.disabled=address.disabled=on}
+  el('mailCode').required=false
+  address.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send.click()}}
+  address.oninput=()=>{fields.hidden=true;el('mailCode').value='';status.textContent='';send.textContent='Send code'}
+  send.onclick=async()=>{
+    if(!address.reportValidity())return
+    disable(true)
+    try{
+      await post(reset?'requestReset':'requestEmail',{email:address.value})
+      fields.hidden=false
+      el('mailCode').required=true
+      send.textContent='Resend code'
+      status.textContent=(reset?'If this address matches a verified password account, check your inbox.':'Check your inbox and spam folder.')+' Use the latest code within 15 minutes.'
+      el('mailCode').focus()
+    }catch(e){status.textContent=e.message}finally{disable(false)}
+  }
+  el('mailForm').onsubmit=async e=>{
+    e.preventDefault()
+    if(fields.hidden)return send.click()
+    disable(true)
+    try{
+      await post(reset?'resetPassword':'verifyEmail',{email:address.value,code:el('mailCode').value,password:el('mailPassword')?.value})
+      done(address.value)
+    }catch(e){status.textContent=e.message}finally{disable(false)}
+  }
+}
 function signin(){
   if(app){location.replace('/');return}
   el('hub').innerHTML=`<section class="welcome"><div><div class="eyebrow">Fieldwork / Studio</div>
@@ -45,12 +91,14 @@ function signin(){
       <small>Approve your device’s prompt. If you don’t have a passkey manager or Windows Hello, choose Password to create an account.</small>
     </div>
     <form id="passwordForm" hidden>
-      <label>Username<input id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. studio_24" required maxlength="32" minlength="3"></label>
+      <label><span id="identity">Username</span><input id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. studio_24" required maxlength="32" minlength="3"></label>
       <label>Password<input id="password" name="password" type="password" minlength="15" maxlength="256" required placeholder="At least 15 characters"></label>
+      <button type="button" id="forgot">Forgot password?</button>
       <small id="passwordHelp"></small>
       <button class="solid" id="submitPassword" type="submit"></button>
       <button id="switchPassword" type="button"></button>
     </form>
+    <div id="recovery" hidden>${mailForm('reset')}</div>
     <p id="notice" role="alert"></p></div></section>`
   let creating=true
   const finish=()=>{
@@ -60,13 +108,16 @@ function signin(){
   }
   function usePassword(on){
     el('notice').textContent=''
+    el('recovery').hidden=true
+    el('identity').textContent=creating?'Username':'Username or verified email'
+    el('username').maxLength=creating?32:254
     el('keys').hidden=on
     el('passwordForm').hidden=!on
     el('keyMode').setAttribute('aria-pressed',String(!on))
     el('passwordMode').setAttribute('aria-pressed',String(on))
     el('password').autocomplete=creating?'new-password':'current-password'
     el('passwordHelp').textContent=creating?
-      'Use a unique username. Teammates see this name. Save your password securely. There’s no email reset.':
+      'Use a unique username. Teammates see this name. Verify your email after signup for password recovery.':
       'For accounts created with a password. Choose Passkey if you originally used one.'
     el('submitPassword').textContent=creating?'Create account':'Sign in'
     el('switchPassword').textContent=creating?'Already registered? Sign in':'New here? Create account'
@@ -79,6 +130,27 @@ function signin(){
     usePassword(true)
   }
   usePassword(params.get('method')==='password'||!window.PublicKeyCredential)
+  function returnToLogin(){
+    creating=false
+    el('mailForm').reset()
+    el('codeFields').hidden=true
+    el('mailStatus').textContent=''
+    el('password').value=''
+    usePassword(true)
+  }
+  el('forgot').onclick=()=>{
+    el('passwordForm').hidden=true
+    el('recovery').hidden=false
+    el('notice').textContent=''
+    el('address').focus()
+  }
+  el('cancelReset').onclick=returnToLogin
+  bindMail(true,email=>{
+    returnToLogin()
+    el('username').value=email
+    el('notice').textContent='Password reset. All sessions were signed out. Sign in with your new password.'
+  })
+  if(params.get('method')==='reset'){usePassword(true);el('forgot').click()}
   function waiting(on){
     for(const id of ['login','register','keyMode','passwordMode','submitPassword','switchPassword'])el(id).disabled=on
   }
@@ -157,7 +229,8 @@ async function open(){
     <div class="suite">${Object.entries(labels).map(([id,name],i)=>`<a href="/${id}/?space=${space}"><div class="prints"><i></i></div>
     <h2>${name} ↗</h2><p>${['Find decisions and assign tasks from client notes.','Compare options against budgets and priorities.','Review designs and prepare a client proof.'][i]}</p></a>`).join('')}</div>
     <p>Everyone in this workspace can edit all three tools. Check the sync status before leaving.</p>
-    <details><summary>Account settings</summary><button id="all">Sign out everywhere</button> <button id="erase">Delete account</button></details>`
+    <details id="settings"><summary>Account settings · ${user.email?'Email verified':'Verify email'}</summary>
+      ${user.email?'<p>Verified email · '+safe(user.email)+'</p>':mailForm('verify')}<button id="all">Sign out everywhere</button> <button id="erase">Delete account</button></details>`
   el('spaces').onchange=e=>go(e.target.value)
   if(invite)action('join',async()=>go((await post('join',{token:invite})).id))
   action('create',async()=>{
@@ -165,6 +238,10 @@ async function open(){
     if(name)go((await post('create',{name})).spaces.at(-1).id)
   })
   const exit=async(op)=>{await post(op,{confirm:'DELETE'});channel?.postMessage('session');localStorage.removeItem('fieldwork-space');location.replace('/')}
+  if(!user.email){
+    bindMail(false,()=>location.reload())
+    if(user.password)el('settings').open=true
+  }
   action('logout',()=>exit('logout'))
   action('all',()=>exit('logoutAll'))
   action('erase',()=>{if(prompt('Permanently delete your account and all workspaces you own, including team data? Type DELETE.')==='DELETE')return exit('deleteAccount')})
